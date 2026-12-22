@@ -1,0 +1,457 @@
+(function () {
+  "use strict";
+
+  // ---------- helpers ----------
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  };
+  var LETTERS = ["A", "B", "C", "D"];
+  var STATUS_TEXT = {
+    nv: "જોયેલ નથી", na: "જવાબ આપેલ નથી", a: "જવાબ આપેલ",
+    m: "રિવ્યૂ માટે માર્ક (જવાબ નથી)", am: "જવાબ આપેલ અને રિવ્યૂ માટે માર્ક"
+  };
+  var fmt2 = function (n) { return (Math.round(n * 100) / 100).toString(); };
+  var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+  var hms = function (ms) {
+    var s = Math.max(0, Math.floor(ms / 1000));
+    return pad(Math.floor(s / 3600)) + ":" + pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60);
+  };
+  var toastTimer;
+  function toast(msg, ms) {
+    var t = $("toast"); t.textContent = msg; t.classList.remove("hidden");
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.add("hidden"); }, ms || 3000);
+  }
+  function show(id) {
+    ["scr-login", "scr-instr", "scr-exam", "scr-result"].forEach(function (s) { $(s).classList.toggle("hidden", s !== id); });
+    document.body.classList.toggle("exam", id === "scr-exam");
+    window.scrollTo(0, 0);
+  }
+  function store(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+  function load(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
+
+  // ---------- data ----------
+  var params = new URLSearchParams(location.search);
+  var ID = (params.get("id") || "cce-01").replace(/[^a-z0-9-]/gi, "");
+  var KEY = "ss_attempt_" + ID;
+  var MOCK, Q = [], SECS = [], state = null, draft = null, tick = null;
+
+  var s = document.createElement("script");
+  s.src = "data/" + ID + ".js";
+  s.onload = function () { MOCK = window.MOCKS && window.MOCKS[ID]; MOCK ? init() : fail(); };
+  s.onerror = fail;
+  document.head.appendChild(s);
+
+  function fail() {
+    document.body.innerHTML = '<div class="page"><div class="panel"><h2>ટેસ્ટ મળ્યો નથી</h2><p>આ લિંક પરનો મૉક ટેસ્ટ ઉપલબ્ધ નથી.</p><a class="btn primary" href="./">બધા મૉક ટેસ્ટ જુઓ</a></div></div>';
+  }
+
+  function init() {
+    document.title = MOCK.title + " | સફળ સેતુ";
+    MOCK.sections.forEach(function (sec, si) {
+      var start = Q.length;
+      sec.questions.forEach(function (q) { Q.push({ si: si, q: q }); });
+      SECS.push({ name: sec.name, nameEn: sec.nameEn, start: start, end: Q.length });
+    });
+    $("l-exam").textContent = MOCK.exam;
+    $("l-title").textContent = MOCK.title;
+    $("l-meta").textContent = Q.length + " પ્રશ્નો • " + MOCK.durationMinutes + " મિનિટ • સાચા જવાબના +" +
+      MOCK.marking.correct + ", ખોટા જવાબના " + MOCK.marking.wrong + " ગુણ";
+    bindStatic();
+
+    state = load(KEY);
+    if (state && state.n !== Q.length) state = null;
+    if (state && state.submitted) return showResult();
+    if (state && !state.submitted) {
+      if (Date.now() >= state.endsAt) { finalize(true); return; }
+      $("resume-box").classList.remove("hidden");
+      $("login-form").classList.add("hidden");
+    }
+    var last = load("ss_name");
+    if (last) $("cand-name").value = last;
+    show("scr-login");
+  }
+
+  // ---------- login & instructions ----------
+  function bindStatic() {
+    $("login-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var name = $("cand-name").value.trim();
+      if (!name) return;
+      store("ss_name", name);
+      buildInstructions();
+      show("scr-instr");
+    });
+    $("btn-resume").onclick = function () { startExam(); };
+    $("btn-discard").onclick = function () {
+      localStorage.removeItem(KEY); state = null;
+      $("resume-box").classList.add("hidden"); $("login-form").classList.remove("hidden");
+    };
+    $("agree").onchange = function () { $("btn-start").disabled = !this.checked; };
+    $("btn-start").onclick = function () {
+      var now = Date.now();
+      state = {
+        n: Q.length, name: load("ss_name") || "ઉમેદવાર", lang: $("lang-pick").value,
+        startedAt: now, endsAt: now + MOCK.durationMinutes * 60000, cur: 0,
+        st: Q.map(function () { return "nv"; }), ans: Q.map(function () { return null; }),
+        submitted: false
+      };
+      store(KEY, state);
+      startExam();
+    };
+  }
+
+  function legendHTML(counts) {
+    var c = counts || {};
+    var item = function (k, label) {
+      return '<div' + (k === "am" ? ' class="wide"' : "") + '><span class="st ' + k + '">' + (c[k] != null ? c[k] : "") + "</span>" + label + "</div>";
+    };
+    return item("a", "જવાબ આપેલ") + item("na", "જવાબ આપેલ નથી") + item("nv", "જોયેલ નથી") +
+      item("m", "રિવ્યૂ માટે માર્ક") + item("am", "જવાબ આપેલ અને રિવ્યૂ માટે માર્ક (મૂલ્યાંકનમાં ગણાશે)");
+  }
+
+  function buildInstructions() {
+    var m = MOCK.marking;
+    var secs = MOCK.sections.map(function (x) { return x.name + " (" + x.questions.length + ")"; }).join(", ");
+    var items = [
+      "આ ટેસ્ટમાં કુલ <b>" + Q.length + " પ્રશ્નો</b> છે અને સમય <b>" + MOCK.durationMinutes + " મિનિટ</b> છે. વિભાગો: " + esc(secs) + ".",
+      "દરેક સાચા જવાબના <b>+" + m.correct + "</b> ગુણ, દરેક ખોટા જવાબના <b>" + m.wrong + "</b> ગુણ (નેગેટિવ માર્કિંગ) અને છોડેલા પ્રશ્નના 0 ગુણ.",
+      "દરેક પ્રશ્નમાં ચાર વિકલ્પ છે; માત્ર એક સાચો છે. વિકલ્પ ‘E’ (જવાબ આપવો નથી) નથી – જવાબ ન આપવો હોય તો પ્રશ્ન છોડી દો.",
+      "જમણી બાજુનું ટાઇમર બાકી સમય બતાવે છે. સમય પૂરો થતાં ટેસ્ટ આપોઆપ સબમિટ થશે.",
+      "વિકલ્પ પસંદ કર્યા પછી <b>Save &amp; Next</b> દબાવો તો જ જવાબ સેવ થાય છે. સેવ કર્યા વગર બીજા પ્રશ્ન પર જશો તો પસંદ કરેલો વિકલ્પ સેવ નહીં થાય.",
+      "<b>Mark for Review &amp; Next</b>: પ્રશ્ન પછી ફરી જોવા માટે માર્ક થાય છે. જવાબ પસંદ કરીને માર્ક કર્યો હોય તો તે મૂલ્યાંકનમાં ગણાશે.",
+      "<b>Clear Response</b> થી પસંદ કરેલો જવાબ દૂર થાય છે.",
+      "ઉપરના વિભાગ ટૅબ અથવા પ્રશ્ન પૅલેટના નંબર પર ક્લિક કરીને કોઈ પણ પ્રશ્ન પર સીધા જઈ શકાય છે.",
+      "ટેસ્ટ દરમિયાન પેજ રિફ્રેશ થાય તો પણ તમારા જવાબ સચવાયેલા રહેશે, પણ ટાઇમર ચાલુ જ રહેશે.",
+      "ટેસ્ટ સબમિટ કર્યા પછી સ્કોર, વિભાગ મુજબ વિશ્લેષણ અને દરેક ખોટા/છોડેલા પ્રશ્નની ગુજરાતી સમજૂતી મળશે."
+    ];
+    $("instr-list").innerHTML = items.map(function (t) { return "<li>" + t + "</li>"; }).join("");
+    $("instr-legend").innerHTML = legendHTML();
+  }
+
+  // ---------- exam ----------
+  function startExam() {
+    show("scr-exam");
+    $("x-title").textContent = MOCK.title;
+    $("x-cand").textContent = "ઉમેદવાર: " + state.name;
+    $("x-cand2").textContent = state.name;
+    $("x-avatar").textContent = state.name.trim().charAt(0).toUpperCase();
+    $("lang-sel").value = state.lang;
+    buildTabs();
+    goTo(state.cur);
+    clearInterval(tick);
+    tick = setInterval(updateTimer, 1000);
+    updateTimer();
+  }
+
+  var warned10 = false, warned5 = false;
+  function updateTimer() {
+    var left = state.endsAt - Date.now();
+    $("time-left").textContent = hms(left);
+    var t = $("timer");
+    t.classList.toggle("warn", left <= 10 * 60000 && left > 5 * 60000);
+    t.classList.toggle("crit", left <= 5 * 60000);
+    if (!warned10 && left <= 10 * 60000 && left > 5 * 60000) { warned10 = true; toast("હવે માત્ર 10 મિનિટ બાકી છે."); }
+    if (!warned5 && left <= 5 * 60000 && left > 0) { warned5 = true; toast("હવે માત્ર 5 મિનિટ બાકી છે!"); }
+    if (left <= 0) { clearInterval(tick); finalize(true); }
+  }
+
+  function buildTabs() {
+    $("tabs").innerHTML = SECS.map(function (sc, i) {
+      return '<button class="tab" data-si="' + i + '">' + esc(sc.name) + '<span class="c" id="tabc' + i + '"></span></button>';
+    }).join("");
+    Array.prototype.forEach.call($("tabs").children, function (b) {
+      b.onclick = function () { goTo(SECS[+b.dataset.si].start); };
+    });
+  }
+
+  function view(q) { return (state.lang === "gu" && q.gu) ? q.gu : q.en; }
+
+  function imgs(list) {
+    return (list || []).map(function (f) {
+      return '<img alt="આકૃતિ" loading="lazy" src="assets/q/' + ID + "/" + f + '" onload="this.style.width=(this.naturalWidth/2.25)+\'px\'">';
+    }).join("");
+  }
+
+  function goTo(i) {
+    if (i < 0 || i >= Q.length) return;
+    state.cur = i;
+    if (state.st[i] === "nv") state.st[i] = "na";
+    draft = state.ans[i];
+    store(KEY, state);
+    renderQuestion();
+    renderPalette();
+    closeDrawer();
+  }
+
+  function renderQuestion() {
+    var i = state.cur, item = Q[i], q = item.q, v = view(q);
+    $("q-no").textContent = "પ્રશ્ન ક્રમાંક " + (i + 1);
+    $("q-sec").textContent = SECS[item.si].name;
+    $("q-text").textContent = v.t;
+    $("q-imgs").innerHTML = imgs(v.i);
+    $("q-opts").innerHTML = v.o.map(function (o, k) {
+      return '<label class="opt' + (draft === k ? " sel" : "") + '"><input type="radio" name="opt" value="' + k + '"' +
+        (draft === k ? " checked" : "") + '><span class="lbl">(' + LETTERS[k] + ')</span><span class="ot">' + esc(o.t) +
+        '<span class="oimgs">' + imgs(o.i) + "</span></span></label>";
+    }).join("");
+    Array.prototype.forEach.call($("q-opts").querySelectorAll("input"), function (inp) {
+      inp.onchange = function () { pick(+inp.value); };
+    });
+    Array.prototype.forEach.call($("tabs").children, function (b, k) { b.classList.toggle("on", k === item.si); });
+    var tabOn = $("tabs").children[item.si];
+    if (tabOn && tabOn.scrollIntoView) tabOn.scrollIntoView({ block: "nearest", inline: "nearest" });
+    $("qscroll").scrollTop = 0;
+    $("btn-prev").disabled = i === 0;
+  }
+
+  function pick(k) {
+    draft = k;
+    Array.prototype.forEach.call($("q-opts").children, function (lab, idx) { lab.classList.toggle("sel", idx === k); });
+  }
+
+  function renderPalette() {
+    var si = Q[state.cur].si, sc = SECS[si], counts = { a: 0, na: 0, nv: 0, m: 0, am: 0 }, html = "";
+    for (var i = sc.start; i < sc.end; i++) {
+      counts[state.st[i]]++;
+      html += '<button class="st ' + state.st[i] + (i === state.cur ? " cur" : "") + '" data-i="' + i +
+        '" title="' + STATUS_TEXT[state.st[i]] + '" aria-label="પ્રશ્ન ' + (i + 1) + ", " + STATUS_TEXT[state.st[i]] + '">' + (i + 1) + "</button>";
+    }
+    $("palette").innerHTML = html;
+    Array.prototype.forEach.call($("palette").children, function (b) { b.onclick = function () { goTo(+b.dataset.i); }; });
+    $("legend").innerHTML = legendHTML(counts);
+    $("pal-title").textContent = "વિભાગ: " + sc.name;
+    SECS.forEach(function (x, k) {
+      var done = 0;
+      for (var j = x.start; j < x.end; j++) if (state.ans[j] != null) done++;
+      $("tabc" + k).textContent = "(" + done + "/" + (x.end - x.start) + ")";
+    });
+  }
+
+  function next() { goTo(state.cur + 1 < Q.length ? state.cur + 1 : 0); }
+
+  function bindExam() {
+    $("btn-save").onclick = function () {
+      var i = state.cur;
+      if (draft != null) { state.ans[i] = draft; state.st[i] = "a"; }
+      else { state.ans[i] = null; state.st[i] = "na"; }
+      next();
+    };
+    $("btn-mark").onclick = function () {
+      var i = state.cur;
+      if (draft != null) { state.ans[i] = draft; state.st[i] = "am"; }
+      else { state.ans[i] = null; state.st[i] = "m"; }
+      next();
+    };
+    $("btn-clear").onclick = function () {
+      draft = null; state.ans[state.cur] = null; state.st[state.cur] = "na";
+      store(KEY, state); renderQuestion(); renderPalette();
+    };
+    $("btn-prev").onclick = function () { goTo(state.cur - 1); };
+    $("lang-sel").onchange = function () { state.lang = this.value; store(KEY, state); renderQuestion(); };
+    $("btn-submit").onclick = function () { closeDrawer(); confirmSubmit(); };
+    $("btn-submit2").onclick = confirmSubmit;
+    $("btn-pal").onclick = function () { $("side").classList.add("open"); $("scrim").classList.remove("hidden"); };
+    $("scrim").onclick = closeDrawer;
+    document.addEventListener("keydown", function (e) {
+      if ($("scr-exam").classList.contains("hidden") || !$("modal").classList.contains("hidden")) return;
+      var tag = (e.target.tagName || "").toLowerCase();
+      if (tag === "input" && e.target.type !== "radio" || tag === "select" || e.ctrlKey || e.metaKey || e.altKey) return;
+      var k = "1234".indexOf(e.key); if (k < 0) k = "abcd".indexOf(e.key.toLowerCase());
+      if (k >= 0 && e.key.length === 1) {
+        var inp = $("q-opts").querySelectorAll("input")[k];
+        if (inp) { inp.checked = true; pick(k); }
+      }
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden && state && !state.submitted && !$("scr-exam").classList.contains("hidden")) {
+        state.away = (state.away || 0) + 1; store(KEY, state);
+      }
+    });
+    window.addEventListener("beforeunload", function (e) {
+      if (state && !state.submitted && !$("scr-exam").classList.contains("hidden")) { e.preventDefault(); e.returnValue = ""; }
+    });
+  }
+  bindExam();
+
+  function closeDrawer() { $("side").classList.remove("open"); $("scrim").classList.add("hidden"); }
+
+  function sectionCounts() {
+    return SECS.map(function (sc) {
+      var c = { a: 0, na: 0, nv: 0, m: 0, am: 0 };
+      for (var i = sc.start; i < sc.end; i++) c[state.st[i]]++;
+      return c;
+    });
+  }
+
+  function confirmSubmit() {
+    var rows = sectionCounts(), tot = { a: 0, na: 0, nv: 0, m: 0, am: 0 }, n = 0;
+    var body = SECS.map(function (sc, k) {
+      var c = rows[k]; Object.keys(tot).forEach(function (x) { tot[x] += c[x]; }); n += sc.end - sc.start;
+      return "<tr><td>" + esc(sc.name) + "</td><td>" + (sc.end - sc.start) + "</td><td>" + c.a + "</td><td>" + c.na + "</td><td>" + c.m + "</td><td>" + c.am + "</td><td>" + c.nv + "</td></tr>";
+    }).join("");
+    openModal(
+      "<h2>ટેસ્ટ સબમિટ કરવો છે?</h2>" +
+      '<p class="note">બાકી સમય: <b>' + hms(state.endsAt - Date.now()) + "</b>. સબમિટ કર્યા પછી જવાબ બદલી શકાશે નહીં.</p>" +
+      '<div style="overflow-x:auto"><table class="sum"><thead><tr><th>વિભાગ</th><th>પ્રશ્નો</th><th>જવાબ આપેલ</th><th>જવાબ નથી</th><th>માર્ક</th><th>જવાબ + માર્ક</th><th>જોયેલ નથી</th></tr></thead><tbody>' +
+      body + "</tbody><tfoot><tr><td>કુલ</td><td>" + n + "</td><td>" + tot.a + "</td><td>" + tot.na + "</td><td>" + tot.m + "</td><td>" + tot.am + "</td><td>" + tot.nv + "</td></tr></tfoot></table></div>" +
+      '<div class="btns"><button class="btn ghost" id="m-no">પાછા જાઓ</button><button class="btn danger" id="m-yes">હા, સબમિટ કરો</button></div>'
+    );
+    $("m-no").onclick = closeModal;
+    $("m-yes").onclick = function () { closeModal(); finalize(false); };
+  }
+
+  function openModal(html) { $("modal-box").innerHTML = html; $("modal").classList.remove("hidden"); }
+  function closeModal() { $("modal").classList.add("hidden"); }
+
+  // ---------- evaluation ----------
+  function evaluate() {
+    var m = MOCK.marking, res = { c: 0, w: 0, s: 0, items: [], secs: [], topics: {} };
+    SECS.forEach(function () { res.secs.push({ c: 0, w: 0, s: 0 }); });
+    Q.forEach(function (it, i) {
+      var a = state.ans[i], ok = a != null && it.q.a.indexOf(a) >= 0;
+      var r = a == null ? "s" : ok ? "c" : "w";
+      res[r]++; res.secs[it.si][r]++;
+      res.items.push(r);
+      if (r !== "c") {
+        var key = it.q.topic || "અન્ય";
+        var t = res.topics[key] || (res.topics[key] = { topic: key, si: it.si, w: 0, s: 0 });
+        t[r]++;
+      }
+    });
+    res.score = res.c * m.correct + res.w * m.wrong;
+    res.neg = res.w * -m.wrong;
+    res.max = Q.length * m.correct;
+    return res;
+  }
+
+  function finalize(timeUp) {
+    clearInterval(tick);
+    if (!state.submitted) {
+      state.submitted = true;
+      state.submittedAt = Math.min(Date.now(), state.endsAt);
+      state.timeUp = !!timeUp;
+      store(KEY, state);
+      var r = evaluate(), hist = load("ss_history") || {};
+      (hist[ID] = hist[ID] || []).push({
+        score: fmt2(r.score), max: r.max, c: r.c, w: r.w, s: r.s,
+        date: new Date().toLocaleDateString("gu-IN", { day: "numeric", month: "short", year: "numeric" })
+      });
+      store("ss_history", hist);
+    }
+    if (timeUp) toast("સમય પૂરો થયો. તમારો ટેસ્ટ આપોઆપ સબમિટ થયો છે.", 5000);
+    showResult();
+  }
+
+  // ---------- result ----------
+  var rFilter = null, rSec = -1;
+
+  function showResult() {
+    show("scr-result");
+    var r = evaluate(), m = MOCK.marking;
+    var attempted = r.c + r.w, acc = attempted ? Math.round(r.c / attempted * 100) : 0;
+    var used = Math.max(0, (state.submittedAt || Date.now()) - state.startedAt);
+    var ifSkipped = r.c * m.correct;
+
+    // weakest section by accuracy (among attempted sections)
+    var worst = null;
+    r.secs.forEach(function (x, k) {
+      var at = x.c + x.w, a = at ? x.c / at : 0;
+      var lost = x.w * (m.correct - m.wrong) + x.s * m.correct;
+      if (!worst || lost > worst.lost) worst = { k: k, lost: lost, acc: Math.round(a * 100) };
+    });
+
+    var tips = [];
+    tips.push("<p>નેગેટિવ માર્કિંગથી <b>" + fmt2(r.neg) + " ગુણ</b> કપાયા. ખોટા " + r.w + " જવાબ છોડી દીધા હોત તો સ્કોર <b>" + fmt2(ifSkipped) + "</b> હોત.</p>");
+    if (worst && worst.lost > 0) tips.push("<p>સૌથી વધુ ગુણ <b>" + esc(SECS[worst.k].name) + "</b> વિભાગમાં ગયા (" + fmt2(worst.lost) + " ગુણ). રિવિઝન ત્યાંથી શરૂ કરો.</p>");
+    if (attempted && acc < 60) tips.push("<p>ચોકસાઈ " + acc + "% છે. અંદાજે જવાબ આપતાં પહેલાં ઓછામાં ઓછા બે ખોટા વિકલ્પ દૂર કરો; 4 માંથી 2 વિકલ્પ બાકી હોય ત્યારે જ જોખમ લેવું ગણિતની રીતે ફાયદાકારક છે.</p>");
+    else if (attempted && acc >= 85 && r.s > 20) tips.push("<p>ચોકસાઈ ખૂબ સારી (" + acc + "%) છે, પણ " + r.s + " પ્રશ્નો છૂટી ગયા. ઝડપ વધારવા માટે રોજ સમય બાંધીને પ્રેક્ટિસ કરો.</p>");
+    if (state.timeUp) tips.push("<p>સમય પૂરો થતાં ટેસ્ટ આપોઆપ સબમિટ થયો. આગલી વખતે છેલ્લી 10 મિનિટ માર્ક કરેલા પ્રશ્નો માટે રાખો.</p>");
+
+    $("r-summary").innerHTML =
+      '<div class="rhead"><div><span class="pill soft">' + esc(MOCK.exam) + "</span><h1 style=\"margin-top:6px\">" + esc(MOCK.title) + " – પરિણામ</h1>" +
+      '<div class="note">ઉમેદવાર: ' + esc(state.name) + " • લીધેલો સમય: " + hms(used) + "</div></div></div>" +
+      '<div class="score-big"><div><div class="lbl">કુલ સ્કોર</div><div class="s">' + fmt2(r.score) + " <small>/ " + r.max + "</small></div></div>" +
+      '<div><div class="lbl">ચોકસાઈ</div><div class="s" style="font-size:32px">' + acc + "%</div></div>" +
+      '<div><div class="lbl">પ્રયાસ કરેલા</div><div class="s" style="font-size:32px">' + attempted + " <small>/ " + Q.length + "</small></div></div></div>" +
+      '<div class="tiles">' +
+      '<div class="tile g"><div class="v">' + r.c + '</div><div class="k">સાચા (+' + fmt2(r.c * m.correct) + ")</div></div>" +
+      '<div class="tile r"><div class="v">' + r.w + '</div><div class="k">ખોટા (−' + fmt2(r.neg) + ")</div></div>" +
+      '<div class="tile"><div class="v">' + r.s + '</div><div class="k">છોડેલા (0)</div></div>' +
+      '<div class="tile y"><div class="v">' + fmt2(r.neg) + '</div><div class="k">નેગેટિવથી કપાયેલા ગુણ</div></div>' +
+      "</div>" +
+      '<div class="insight">' + tips.join("") + "</div>";
+
+    // section table
+    var tr = r.secs.map(function (x, k) {
+      var n = SECS[k].end - SECS[k].start, at = x.c + x.w;
+      return "<tr><td>" + esc(SECS[k].name) + "</td><td>" + n + "</td><td>" + at + "</td><td>" + x.c + "</td><td>" + x.w + "</td><td>" + x.s +
+        "</td><td><b>" + fmt2(x.c * m.correct + x.w * m.wrong) + "</b></td><td>" + (at ? Math.round(x.c / at * 100) + "%" : "–") + "</td></tr>";
+    }).join("");
+    $("r-sections").innerHTML = "<thead><tr><th>વિભાગ</th><th>પ્રશ્નો</th><th>પ્રયાસ</th><th>સાચા</th><th>ખોટા</th><th>છોડેલા</th><th>સ્કોર</th><th>ચોકસાઈ</th></tr></thead><tbody>" + tr +
+      "</tbody><tfoot><tr><td>કુલ</td><td>" + Q.length + "</td><td>" + attempted + "</td><td>" + r.c + "</td><td>" + r.w + "</td><td>" + r.s + "</td><td>" + fmt2(r.score) + "</td><td>" + (attempted ? acc + "%" : "–") + "</td></tr></tfoot>";
+
+    // weak topics
+    var topics = Object.keys(r.topics).map(function (k) {
+      var t = r.topics[k]; t.lost = t.w * (m.correct - m.wrong) + t.s * m.correct; return t;
+    }).sort(function (a, b) { return b.lost - a.lost || b.w - a.w; });
+    $("r-weak").innerHTML = topics.length ?
+      '<div style="overflow-x:auto"><table class="weak"><thead><tr><th>ટૉપિક</th><th>વિભાગ</th><th class="n">ખોટા</th><th class="n">છોડેલા</th><th class="n">ગુમાવેલા ગુણ*</th></tr></thead><tbody>' +
+      topics.slice(0, 15).map(function (t) {
+        return "<tr><td>" + esc(t.topic) + "</td><td>" + esc(SECS[t.si].name) + '</td><td class="n">' + t.w + '</td><td class="n">' + t.s + '</td><td class="n"><b>' + fmt2(t.lost) + "</b></td></tr>";
+      }).join("") + "</tbody></table></div><p class=\"note\">* ખોટા જવાબમાં 1 ગુણ ન મળ્યો + 0.25 કપાયા = 1.25; છોડેલા પ્રશ્નમાં 1 ગુણ ન મળ્યો.</p>"
+      : "<p>અભિનંદન! બધા જ પ્રશ્નો સાચા છે.</p>";
+
+    // review filters
+    if (rFilter === null) rFilter = r.w ? "w" : r.s ? "s" : "all";
+    var fdefs = [["w", "ખોટા (" + r.w + ")"], ["s", "છોડેલા (" + r.s + ")"], ["c", "સાચા (" + r.c + ")"], ["all", "બધા (" + Q.length + ")"]];
+    $("r-filters").innerHTML = fdefs.map(function (f) {
+      return '<button class="chip' + (rFilter === f[0] ? " on" : "") + '" data-f="' + f[0] + '">' + f[1] + "</button>";
+    }).join("") + '<label class="chip" style="margin-left:auto">ભાષા: <select id="r-lang" style="border:0;font:inherit;background:transparent"><option value="gu">ગુજરાતી</option><option value="en">English</option></select></label>';
+    $("r-secfilters").innerHTML = '<button class="chip' + (rSec < 0 ? " on" : "") + '" data-s="-1">બધા વિભાગ</button>' +
+      SECS.map(function (sc, k) { return '<button class="chip' + (rSec === k ? " on" : "") + '" data-s="' + k + '">' + esc(sc.name) + "</button>"; }).join("");
+    $("r-lang").value = state.lang;
+    $("r-lang").onchange = function () { state.lang = this.value; store(KEY, state); renderReview(r); };
+    Array.prototype.forEach.call($("r-filters").querySelectorAll("button"), function (b) {
+      b.onclick = function () { rFilter = b.dataset.f; showResult(); };
+    });
+    Array.prototype.forEach.call($("r-secfilters").querySelectorAll("button"), function (b) {
+      b.onclick = function () { rSec = +b.dataset.s; showResult(); };
+    });
+    renderReview(r);
+
+    $("r-source").textContent = "પ્રશ્નોનો સ્ત્રોત: " + MOCK.source + ". સમજૂતી: સફળ સેતુ ટીમ. સફળ સેતુ GSSSB કે ગુજરાત સરકાર સાથે જોડાયેલ નથી.";
+    $("btn-retake").onclick = function () {
+      localStorage.removeItem(KEY); state = null; rFilter = null; rSec = -1;
+      $("resume-box").classList.add("hidden"); $("login-form").classList.remove("hidden");
+      $("agree").checked = false; $("btn-start").disabled = true;
+      show("scr-login");
+    };
+    $("btn-print").onclick = function () { window.print(); };
+  }
+
+  function renderReview(r) {
+    var out = [];
+    Q.forEach(function (it, i) {
+      var res = r.items[i];
+      if (rFilter !== "all" && res !== rFilter) return;
+      if (rSec >= 0 && it.si !== rSec) return;
+      var q = it.q, v = view(q), a = state.ans[i];
+      var tag = res === "c" ? '<span class="tag ok">સાચો +1</span>' : res === "w" ? '<span class="tag bad">ખોટો −0.25</span>' : '<span class="tag skip">છોડેલો 0</span>';
+      var opts = v.o.map(function (o, k) {
+        var isAns = q.a.indexOf(k) >= 0, mine = a === k;
+        var cls = isAns ? " correct" : mine ? " wrong" : "";
+        var mk = isAns ? (mine ? "✓ સાચો જવાબ (તમારો)" : "✓ સાચો જવાબ") : mine ? "✗ તમારો જવાબ" : "";
+        return '<div class="ropt' + cls + '"><b>(' + LETTERS[k] + ")</b><span>" + esc(o.t) + '<span class="oimgs">' + imgs(o.i) + '</span></span><span class="mk">' + mk + "</span></div>";
+      }).join("");
+      out.push('<article class="rq"><div class="top"><b>પ્રશ્ન ' + (i + 1) + "</b>" + tag +
+        '<span class="tag topic">' + esc(SECS[it.si].name) + "</span>" + (q.topic ? '<span class="tag topic">' + esc(q.topic) + "</span>" : "") + "</div>" +
+        '<div class="qtext">' + esc(v.t) + '</div><div class="qimgs">' + imgs(v.i) + "</div>" + opts +
+        (q.bonus ? '<div class="bonus-note">નોંધ: સત્તાવાર આન્સર કી મુજબ આ પ્રશ્નમાં એક કરતાં વધુ વિકલ્પ સાચા ગણાયા છે; તેમાંથી કોઈ પણ પસંદ કરનારને પૂરા ગુણ મળે છે.</div>' : "") +
+        (q.exp ? '<div class="exp"><b>સમજૂતી:</b> ' + esc(q.exp) + "</div>" : "") + "</article>");
+    });
+    $("r-list").innerHTML = out.length ? out.join("") : '<p class="note">આ ફિલ્ટરમાં કોઈ પ્રશ્ન નથી.</p>';
+  }
+})();

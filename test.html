@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>મૉક ટેસ્ટ | સફળ સેતુ</title>
+<meta name="theme-color" content="#0E5E58">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhai+2:wght@600;700&family=Hind+Vadodara:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<section id="scr-login" class="hidden">
+  <header class="brandbar"><div class="wrap">
+    <a class="brand" href="./"><img src="assets/img/favicon.svg" alt=""><span><b>સફળ સેતુ</b><small>ઓનલાઇન મૉક ટેસ્ટ</small></span></a>
+  </div></header>
+  <div class="page">
+    <div class="panel">
+      <span class="pill soft" id="l-exam"></span>
+      <h1 style="margin-top:10px" id="l-title"></h1>
+      <p class="note" id="l-meta"></p>
+      <div id="resume-box" class="insight hidden">
+        <p><b>તમારો અધૂરો ટેસ્ટ મળ્યો છે.</b> જ્યાંથી છોડ્યો હતો ત્યાંથી ચાલુ કરી શકો છો (ટાઇમર ચાલુ જ રહે છે).</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <button class="btn primary" id="btn-resume">ટેસ્ટ ચાલુ રાખો</button>
+          <button class="btn ghost" id="btn-discard">નવેસરથી શરૂ કરો</button>
+        </div>
+      </div>
+      <form id="login-form" autocomplete="off">
+        <div class="field">
+          <label for="cand-name">ઉમેદવારનું નામ</label>
+          <input id="cand-name" maxlength="40" required placeholder="તમારું નામ લખો">
+        </div>
+        <button class="btn primary" type="submit">આગળ વધો →</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INSTRUCTIONS ============ -->
+<section id="scr-instr" class="hidden">
+  <header class="brandbar"><div class="wrap">
+    <a class="brand" href="./"><img src="assets/img/favicon.svg" alt=""><span><b>સફળ સેતુ</b><small>ઓનલાઇન મૉક ટેસ્ટ</small></span></a>
+  </div></header>
+  <div class="page">
+    <div class="panel instr">
+      <h2>સામાન્ય સૂચનાઓ</h2>
+      <ol id="instr-list"></ol>
+      <h3 style="margin-top:18px">પ્રશ્ન પૅલેટની નિશાનીઓ</h3>
+      <div class="legend" style="border:0;padding:0" id="instr-legend"></div>
+      <div class="field" style="max-width:320px">
+        <label for="lang-pick">પ્રશ્નો જોવાની મૂળ ભાષા</label>
+        <select id="lang-pick"><option value="gu">ગુજરાતી</option><option value="en">English</option></select>
+        <span class="note">પરીક્ષા દરમિયાન પણ ભાષા બદલી શકાશે.</span>
+      </div>
+      <label class="check"><input type="checkbox" id="agree"><span>મેં બધી સૂચનાઓ વાંચી અને સમજી લીધી છે. હું આ મૉક ટેસ્ટ પ્રામાણિકતાથી, પુસ્તક કે અન્ય મદદ વગર આપીશ.</span></label>
+      <button class="btn primary" id="btn-start" disabled>ટેસ્ટ શરૂ કરો</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EXAM ============ -->
+<section id="scr-exam" class="hidden">
+  <header class="xhead">
+    <div class="row">
+      <img src="assets/img/favicon.svg" alt="" width="36" height="36">
+      <div class="title"><span id="x-title"></span><small>સફળ સેતુ • CBRT મૉક ટેસ્ટ</small></div>
+      <div class="timer" id="timer" role="timer" aria-live="off"><small>બાકી સમય</small><b id="time-left">--:--:--</b></div>
+    </div>
+  </header>
+  <div class="subbar">
+    <span class="cand" id="x-cand"></span>
+    <button class="btn ghost drawer-btn" id="btn-pal" style="min-height:34px;padding:4px 12px">પ્રશ્ન પૅલેટ</button>
+    <button class="btn danger drawer-btn" id="btn-submit2" style="min-height:34px;padding:4px 12px">સબમિટ</button>
+    <label class="lang">ભાષા:
+      <select id="lang-sel"><option value="gu">ગુજરાતી</option><option value="en">English</option></select>
+    </label>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="વિભાગો"></nav>
+  <div class="xbody">
+    <main class="qpane">
+      <div class="qhead">
+        <h2 id="q-no"></h2>
+        <span class="pill soft" id="q-sec"></span>
+        <div class="marks"><span class="p">સાચા +1</span><span class="m">ખોટા −0.25</span></div>
+      </div>
+      <div class="qscroll" id="qscroll">
+        <div class="qtext" id="q-text"></div>
+        <div class="qimgs" id="q-imgs"></div>
+        <div class="opts" id="q-opts" role="radiogroup"></div>
+      </div>
+      <div class="actions">
+        <button class="btn purple" id="btn-mark">Mark for Review &amp; Next</button>
+        <button class="btn ghost" id="btn-clear">Clear Response</button>
+        <span class="sp"></span>
+        <button class="btn ghost" id="btn-prev">← Previous</button>
+        <button class="btn primary" id="btn-save">Save &amp; Next</button>
+      </div>
+    </main>
+    <aside class="side" id="side">
+      <div class="who"><div class="avatar" id="x-avatar"></div><div><b id="x-cand2"></b><div class="note">ઉમેદવાર</div></div></div>
+      <div class="legend" id="legend"></div>
+      <div class="pal-title" id="pal-title"></div>
+      <div class="palette" id="palette"></div>
+      <div class="submit"><button class="btn danger" id="btn-submit">ટેસ્ટ સબમિટ કરો</button></div>
+    </aside>
+  </div>
+  <div class="scrim hidden" id="scrim"></div>
+</section>
+
+<!-- ============ RESULT ============ -->
+<section id="scr-result" class="hidden">
+  <header class="brandbar"><div class="wrap">
+    <a class="brand" href="./"><img src="assets/img/favicon.svg" alt=""><span><b>સફળ સેતુ</b><small>પરિણામ અને વિશ્લેષણ</small></span></a>
+  </div></header>
+  <div class="page" style="max-width:980px">
+    <div class="panel" id="r-summary"></div>
+    <div class="panel"><h2>વિભાગ મુજબ દેખાવ</h2><div style="overflow-x:auto"><table class="sum" id="r-sections"></table></div></div>
+    <div class="panel"><h2>ક્યાં ગુણ ગયા? (નબળા ટૉપિક)</h2><p class="note">ખોટા અને છોડેલા પ્રશ્નો ટૉપિક મુજબ. ઉપરના ટૉપિકથી રિવિઝન શરૂ કરો.</p><div id="r-weak"></div></div>
+    <div class="panel">
+      <h2>પ્રશ્નવાર વિશ્લેષણ અને સમજૂતી</h2>
+      <div class="filters no-print" id="r-filters"></div>
+      <div class="filters no-print" id="r-secfilters"></div>
+      <div id="r-list"></div>
+    </div>
+    <div class="panel no-print" style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn primary" id="btn-retake">ફરી ટેસ્ટ આપો</button>
+      <a class="btn ghost" href="./">બધા મૉક ટેસ્ટ</a>
+      <button class="btn ghost" id="btn-print">PDF / પ્રિન્ટ</button>
+    </div>
+    <p class="disclaim" id="r-source"></p>
+  </div>
+</section>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div class="box" id="modal-box"></div></div>
+<div id="toast" class="toast hidden" role="status"></div>
+<noscript><p style="padding:20px">આ ટેસ્ટ માટે બ્રાઉઝરમાં JavaScript ચાલુ હોવું જરૂરી છે.</p></noscript>
+
+<script src="assets/js/exam.js"></script>
+</body>
+</html>
