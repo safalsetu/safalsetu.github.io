@@ -99,6 +99,7 @@
         submitted: false
       };
       store(KEY, state);
+      if (window.ssTrack) ssTrack("test-start-" + ID, "ટેસ્ટ શરૂ: " + MOCK.title);
       startExam();
     };
   }
@@ -331,6 +332,7 @@
     clearInterval(tick);
     if (!state.submitted) {
       state.submitted = true;
+      if (window.ssTrack) ssTrack("test-submit-" + ID, "ટેસ્ટ સબમિટ: " + MOCK.title);
       state.submittedAt = Math.min(Date.now(), state.endsAt);
       state.timeUp = !!timeUp;
       store(KEY, state);
@@ -430,6 +432,15 @@
       show("scr-login");
     };
     $("btn-print").onclick = function () { window.print(); };
+
+    // follow + share
+    var pct = r.max ? r.score / r.max : 0;
+    $("f-head").textContent = pct >= 0.6 ? "શાબાશ! ખૂબ સરસ સ્કોર 🎉" : pct >= 0.4 ? "સારો પ્રયાસ! થોડી વધુ મહેનત 💪" : "શરૂઆત થઈ ગઈ, હવે રોજ પ્રેક્ટિસ 💪";
+    var shareMsg = "મેં સફળ સેતુ પર " + MOCK.title + " આપ્યો, સ્કોર " + fmt2(r.score) + "/" + r.max +
+      ". સાચી CBRT જેવી સ્ક્રીન, નેગેટિવ માર્કિંગ અને ગુજરાતી સમજૂતી. તમે પણ મફત આપો: " + location.origin + "/?ref=wa";
+    $("f-wa").href = "https://wa.me/?text=" + encodeURIComponent(shareMsg);
+    $("f-ig").onclick = function () { if (window.ssTrack) ssTrack("click-instagram-follow", "Instagram follow ક્લિક"); };
+    $("f-wa").onclick = function () { if (window.ssTrack) ssTrack("click-whatsapp-share", "WhatsApp share ક્લિક"); };
   }
 
   function renderReview(r) {

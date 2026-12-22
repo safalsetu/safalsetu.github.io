@@ -217,3 +217,10 @@ table.sum tfoot td{font-weight:700;background:#FAFBFB}
   body{background:#fff}
   .rq{break-inside:avoid}
 }
+/* follow + share panel on the result page */
+.follow{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--teal);color:#fff;border:0}
+.follow h2{color:var(--gold);margin:0 0 6px}
+.follow p{margin:0;max-width:52ch}
+.follow-btns{display:flex;gap:10px;flex-wrap:wrap}
+.follow .btn.ghost{background:transparent;color:#fff;border-color:#fff}
+@media (max-width:600px){.follow-btns,.follow-btns .btn{width:100%}}
