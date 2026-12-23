@@ -169,6 +169,10 @@
   }
 
   function view(q) { return (state.lang === "gu" && q.gu) ? q.gu : q.en; }
+  // GSSSB's final key can give a different correct option for the Gujarati version ("ag")
+  function ansFor(q, lang) { return (lang === "gu" && q.gu && q.ag) ? q.ag : q.a; }
+  function saveLang(i) { (state.al || (state.al = {}))[i] = state.lang; }
+  function langOf(i) { return (state.al && state.al[i]) || state.lang; }
 
   function imgs(list) {
     return (list || []).map(function (f) {
@@ -236,13 +240,13 @@
   function bindExam() {
     $("btn-save").onclick = function () {
       var i = state.cur;
-      if (draft != null) { state.ans[i] = draft; state.st[i] = "a"; }
+      if (draft != null) { state.ans[i] = draft; state.st[i] = "a"; saveLang(i); }
       else { state.ans[i] = null; state.st[i] = "na"; }
       next();
     };
     $("btn-mark").onclick = function () {
       var i = state.cur;
-      if (draft != null) { state.ans[i] = draft; state.st[i] = "am"; }
+      if (draft != null) { state.ans[i] = draft; state.st[i] = "am"; saveLang(i); }
       else { state.ans[i] = null; state.st[i] = "m"; }
       next();
     };
@@ -312,7 +316,7 @@
     var m = MOCK.marking, res = { c: 0, w: 0, s: 0, items: [], secs: [], topics: {} };
     SECS.forEach(function () { res.secs.push({ c: 0, w: 0, s: 0 }); });
     Q.forEach(function (it, i) {
-      var a = state.ans[i], ok = a != null && it.q.a.indexOf(a) >= 0;
+      var a = state.ans[i], ok = a != null && ansFor(it.q, langOf(i)).indexOf(a) >= 0;
       var r = a == null ? "s" : ok ? "c" : "w";
       res[r]++; res.secs[it.si][r]++;
       res.items.push(r);
@@ -452,7 +456,7 @@
       var q = it.q, v = view(q), a = state.ans[i];
       var tag = res === "c" ? '<span class="tag ok">સાચો +1</span>' : res === "w" ? '<span class="tag bad">ખોટો −0.25</span>' : '<span class="tag skip">છોડેલો 0</span>';
       var opts = v.o.map(function (o, k) {
-        var isAns = q.a.indexOf(k) >= 0, mine = a === k;
+        var isAns = ansFor(q, state.lang).indexOf(k) >= 0, mine = a === k;
         var cls = isAns ? " correct" : mine ? " wrong" : "";
         var mk = isAns ? (mine ? "✓ સાચો જવાબ (તમારો)" : "✓ સાચો જવાબ") : mine ? "✗ તમારો જવાબ" : "";
         return '<div class="ropt' + cls + '"><b>(' + LETTERS[k] + ")</b><span>" + esc(o.t) + '<span class="oimgs">' + imgs(o.i) + '</span></span><span class="mk">' + mk + "</span></div>";

@@ -21,7 +21,7 @@ h1,h2,h3{font-family:var(--ff-h);line-height:1.25;margin:0 0 .4em}
 .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
 .brand img{width:40px;height:40px}
 .brand b{font-family:var(--ff-h);font-size:22px;font-weight:700;letter-spacing:.2px}
-.brand small{display:block;font-size:12px;opacity:.85;margin-top:-4px}
+.brand small{display:block;font-size:13px;opacity:.85;margin-top:-4px}
 .brandbar .sp{flex:1}
 .pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600}
 .pill.gold{background:var(--gold);color:var(--ink)}
