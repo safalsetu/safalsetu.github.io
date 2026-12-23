@@ -114,7 +114,7 @@
     SS.store("ss_practice", st);
     if (window.ssTrack) ssTrack("practice-done", "પ્રેક્ટિસ પૂરી");
     $("score").textContent = c + " / " + n;
-    $("msg").textContent = pct >= 80 ? "ખૂબ સરસ! " + pct + "% સાચા. હવે પૂર્ણ મૉક ટેસ્ટ આપો." :
+    $("msg").textContent = pct >= 80 ? "ખૂબ સરસ! " + pct + "% સાચા. હવે પૂર્ણ મોક ટેસ્ટ આપો." :
       pct >= 50 ? pct + "% સાચા. સારું છે, નીચેની સમજૂતી વાંચી બીજો સેટ ઉકેલો." :
       pct + "% સાચા. ચિંતા નહીં, નીચે દરેક ભૂલની સમજૂતી વાંચો અને ફરી પ્રયાસ કરો.";
     var wrong = answers.filter(function (a) { return !a.ok; });

@@ -16,7 +16,7 @@
   Object.keys(prac).forEach(function (k) { pq += prac[k].q || 0; pc += prac[k].c || 0; });
   if (tests || pq) {
     var box = document.getElementById("mine");
-    box.innerHTML = "<div><span class=\"num\">" + tests + "</span><small>મૉક ટેસ્ટ આપ્યા</small></div>" +
+    box.innerHTML = "<div><span class=\"num\">" + tests + "</span><small>મોક ટેસ્ટ આપ્યા</small></div>" +
       (best !== null ? "<div><span class=\"num\">" + esc(best) + "<span style=\"font-size:18px\">/" + esc(bestMax) + "</span></span><small>શ્રેષ્ઠ સ્કોર</small></div>" : "") +
       (pq ? "<div><span class=\"num\">" + Math.round(pc / pq * 100) + "%</span><small>પ્રેક્ટિસમાં ચોકસાઈ (" + pq + " પ્રશ્નો)</small></div>" : "") +
       "<a class=\"btn line sm\" href=\"mock-tests.html#history\">મારી પ્રગતિ</a>";

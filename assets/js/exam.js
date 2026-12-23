@@ -36,6 +36,8 @@
   var params = new URLSearchParams(location.search);
   var ID = (params.get("id") || "cce-01").replace(/[^a-z0-9-]/gi, "");
   var KEY = "ss_attempt_" + ID;
+  var canon = document.querySelector('link[rel="canonical"]'); // ss-canon
+  if (canon) canon.href = "https://safalsetu.co.in/test.html?id=" + ID;
   var MOCK, Q = [], SECS = [], state = null, draft = null, tick = null;
 
   var s = document.createElement("script");
@@ -45,7 +47,9 @@
   document.head.appendChild(s);
 
   function fail() {
-    document.body.innerHTML = '<div class="page"><div class="panel"><h2>ટેસ્ટ મળ્યો નથી</h2><p>આ લિંક પરનો મૉક ટેસ્ટ ઉપલબ્ધ નથી.</p><a class="btn primary" href="./">બધા મૉક ટેસ્ટ જુઓ</a></div></div>';
+    var nr = document.createElement("meta"); nr.name = "robots"; nr.content = "noindex";
+    document.head.appendChild(nr);
+    document.body.innerHTML = '<div class="page"><div class="panel"><h2>ટેસ્ટ મળ્યો નથી</h2><p>આ લિંક પરનો મોક ટેસ્ટ ઉપલબ્ધ નથી.</p><a class="btn primary" href="./">બધા મોક ટેસ્ટ જુઓ</a></div></div>';
   }
 
   function init() {
