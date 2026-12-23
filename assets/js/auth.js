@@ -137,7 +137,7 @@ async function start() {
 
   function say(text, ok) {
     const m = $("acct-msg");
-    if (m) { m.textContent = text; m.className = "acct-msg " + (ok ? "ok" : "no"); }
+    if (m) { m.textContent = text; m.className = "acct-msg " + (text ? (ok ? "ok" : "no") : ""); }
   }
 
   function render(user, stats) {
@@ -168,29 +168,49 @@ async function start() {
       '<div class="box acct-box"><h3>લૉગિન કરો કે નવું એકાઉન્ટ બનાવો</h3>' +
       '<p class="muted">એકાઉન્ટથી તમારો સ્કોર અને પ્રગતિ દરેક ફોનમાં સચવાય છે. ટેસ્ટ અને પ્રેક્ટિસ લૉગિન વગર પણ ચાલુ જ છે.</p>' +
       '<label class="consent"><input type="checkbox" id="acct-ok"> <span>હું સમજું છું કે સફળ સેતુ મારું નામ, ઈમેલ અને ટેસ્ટની પ્રગતિ મારું એકાઉન્ટ ચલાવવા માટે સાચવશે (ભારતમાં, Google Firebase પર). હું ગમે ત્યારે એકાઉન્ટ ડિલીટ કરી શકું. <a href="about.html#privacy">ગોપનીયતા નીતિ</a><br><small>I agree that Safal Setu stores my name, email and test progress to run my account. I can delete it any time.</small></span></label>' +
-      '<button class="btn google" id="acct-google" type="button" disabled><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Google થી આગળ વધો</button>' +
+      '<p class="acct-need" id="acct-need" hidden>☝️ આગળ વધવા માટે પહેલાં ઉપરનો box ટિક કરો.</p>' +
+      '<button class="btn google" id="acct-google" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Google થી આગળ વધો</button>' +
       '<div class="or"><span>અથવા ઈમેલથી</span></div>' +
       '<form id="acct-form" class="acct-form" novalidate>' +
       '<label>ઈમેલ<input type="email" id="acct-email" autocomplete="email" required></label>' +
       '<label>પાસવર્ડ (ઓછામાં ઓછા 6 અક્ષર)<input type="password" id="acct-pass" autocomplete="current-password" minlength="6" required></label>' +
-      '<div class="btns"><button class="btn teal" type="submit" id="acct-login" disabled>લૉગિન</button><button class="btn line" type="button" id="acct-new" disabled>નવું એકાઉન્ટ બનાવો</button></div>' +
+      '<div class="btns"><button class="btn teal" type="submit" id="acct-login">લૉગિન</button><button class="btn line" type="button" id="acct-new">નવું એકાઉન્ટ બનાવો</button></div>' +
       '<button class="linkbtn" type="button" id="acct-forgot">પાસવર્ડ ભૂલી ગયા?</button></form>' +
       '<p id="acct-msg" class="acct-msg" role="status"></p></div>';
     const ok = $("acct-ok"), gbtn = $("acct-google"), lbtn = $("acct-login"), nbtn = $("acct-new");
+    const box = ok.closest(".consent");
     ok.onchange = () => {
-      [gbtn, lbtn, nbtn].forEach((b) => { b.disabled = !ok.checked; });
-      if (ok.checked) sessionStorage.setItem("ss_consent", CONSENT_VERSION); else sessionStorage.removeItem("ss_consent");
+      box.classList.toggle("need", false); $("acct-need").hidden = true;
+      if (ok.checked) { sessionStorage.setItem("ss_consent", CONSENT_VERSION); say(""); } else sessionStorage.removeItem("ss_consent");
+    };
+    // buttons stay enabled; without the tick they explain what is missing (greyed buttons confused users)
+    const consented = () => {
+      if (ok.checked) return true;
+      box.classList.add("need"); $("acct-need").hidden = false;
+      box.scrollIntoView({ behavior: "smooth", block: "center" });
+      ok.focus({ preventScroll: true });
+      say("પહેલાં ઉપરનો સંમતિ box (☐) ટિક કરો, પછી બટન દબાવો.");
+      return false;
     };
     const creds = () => [$("acct-email").value.trim(), $("acct-pass").value];
+    const filled = () => {
+      const [em, pw] = creds();
+      if (!em) { say("ઈમેલ લખો."); $("acct-email").focus(); return false; }
+      if (pw.length < 6) { say("પાસવર્ડ ઓછામાં ઓછા 6 અક્ષરનો લખો."); $("acct-pass").focus(); return false; }
+      return true;
+    };
     gbtn.onclick = async () => {
+      if (!consented()) return;
       try { await A.signInWithPopup(auth, new A.GoogleAuthProvider()); } catch (e) { say(msgOf(e)); }
     };
     $("acct-form").onsubmit = async (ev) => {
       ev.preventDefault();
+      if (!consented() || !filled()) return;
       const [em, pw] = creds();
       try { await A.signInWithEmailAndPassword(auth, em, pw); } catch (e) { say(msgOf(e)); }
     };
     nbtn.onclick = async () => {
+      if (!consented() || !filled()) return;
       const [em, pw] = creds();
       try {
         const r = await A.createUserWithEmailAndPassword(auth, em, pw);
