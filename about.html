@@ -36,6 +36,7 @@
 <header class="top"><div class="wrap">
   <a class="brand" href="./" aria-label="સફળ સેતુ: હોમ"><img src="assets/img/favicon.svg" alt="" width="42" height="42"><span><b>સફળ સેતુ</b><small>સપનાથી સિલેક્શન સુધી</small></span></a>
   <nav class="nav" aria-label="મુખ્ય મેનુ"><a href="./">હોમ</a><a href="mock-tests.html">મોક ટેસ્ટ</a><a href="practice.html">પ્રેક્ટિસ</a><a href="exams.html">પરીક્ષા માહિતી</a><a href="about.html" aria-current="page">અમારા વિશે</a></nav>
+  <a class="btn line sm acct-link" id="acct-link" href="account.html" hidden>લૉગિન</a>
   <a class="btn gold sm cta" href="test.html?id=cce-01">ફ્રી ટેસ્ટ આપો</a>
 </div></header>
 <!-- /layout:header -->
@@ -77,9 +78,10 @@
     <div class="box" id="privacy">
       <h3>ગોપનીયતા</h3>
       <ul>
-        <li>તમારું નામ, જવાબો અને સ્કોર ફક્ત તમારા જ ફોન કે બ્રાઉઝરમાં (localStorage) સચવાય છે. અમે તે અમારી પાસે મોકલતા નથી.</li>
+        <li><b>લૉગિન વગર:</b> તમારું નામ, જવાબો અને સ્કોર ફક્ત તમારા જ ફોન કે બ્રાઉઝરમાં (localStorage) સચવાય છે. અમે તે અમારી પાસે મોકલતા નથી. બ્રાઉઝરનો ડેટા ક્લિયર કરવાથી તે ભૂંસાઈ જાય છે.</li>
+        <li><b>લૉગિન કરો તો (મરજિયાત):</b> તમારી સંમતિથી અમે તમારું નામ અને ઈમેલ (Google કે ઈમેલ લૉગિન પરથી) તથા તમારા ટેસ્ટના જવાબ, સ્કોર અને પ્રેક્ટિસની પ્રગતિ સાચવીએ છીએ, જેથી તમે બીજા ફોનમાં પણ તે જોઈ શકો. આ ડેટા Google Firebase પર ભારતમાં (મુંબઈ સર્વર) રહે છે. ફક્ત તમે જ તમારો ડેટા જોઈ શકો છો. તેનો ઉપયોગ જાહેરાત કે વેચાણ માટે થતો નથી.</li>
+        <li><b>ડેટા ભૂંસવો:</b> <a href="account.html">મારી પ્રગતિ</a> પેજ પર ‘એકાઉન્ટ ડિલીટ કરો’ દબાવતાં તમારું એકાઉન્ટ અને તેમાં સચવાયેલો બધો ડેટા કાયમ માટે ભૂંસાઈ જાય છે.</li>
         <li>મુલાકાતોની ગણતરી GoatCounter થી થાય છે: cookie નહીં, નામ કે ફોન નંબર નહીં, ફક્ત કેટલા લોકોએ કયું પેજ જોયું તેની નામ વગરની ગણતરી.</li>
-        <li>બ્રાઉઝરનો ડેટા ક્લિયર કરવાથી તમારો જૂનો સ્કોર પણ ભૂંસાઈ જશે.</li>
       </ul>
     </div>
   </div>
@@ -120,6 +122,8 @@
     </div>
   </div>
 </footer>
+<script src="assets/js/firebase-config.js"></script>
+<script type="module" src="assets/js/auth.js"></script>
 <!-- /layout:footer -->
 <script src="assets/js/stats.js"></script>
 <script src="assets/js/site.js"></script>

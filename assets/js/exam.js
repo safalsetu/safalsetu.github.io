@@ -29,13 +29,19 @@
     document.body.classList.toggle("exam", id === "scr-exam");
     window.scrollTo(0, 0);
   }
-  function store(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+  function store(key, val) {
+    if (REVIEW !== null && key === KEY) return;
+    if (window.SS && SS.store) return SS.store(key, val); // lets the account sync pick it up
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  }
   function load(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
 
   // ---------- data ----------
   var params = new URLSearchParams(location.search);
   var ID = (params.get("id") || "cce-01").replace(/[^a-z0-9-]/gi, "");
   var KEY = "ss_attempt_" + ID;
+  // ?attempt=<n>: read-only analysis of a saved attempt (from ss_history, also synced to the account)
+  var REVIEW = params.has("attempt") ? parseInt(params.get("attempt"), 10) : null;
   var canon = document.querySelector('link[rel="canonical"]'); // ss-canon
   if (canon) canon.href = "https://safalsetu.co.in/test.html?id=" + ID;
   var MOCK, Q = [], SECS = [], state = null, draft = null, tick = null;
@@ -65,6 +71,7 @@
       MOCK.marking.correct + ", ખોટા જવાબના " + MOCK.marking.wrong + " ગુણ";
     bindStatic();
 
+    if (REVIEW !== null) return openSaved(REVIEW);
     state = load(KEY);
     if (state && state.n !== Q.length) state = null;
     if (state && state.submitted) return showResult();
@@ -76,6 +83,25 @@
     var last = load("ss_name");
     if (last) $("cand-name").value = last;
     show("scr-login");
+  }
+
+  // Rebuild a finished attempt from its compact record: a = one char per question ("0"-"3" or "-"),
+  // l = language per question ("g"/"e"), t = submitted time (ms), u = time used (ms).
+  function openSaved(k) {
+    var list = (load("ss_history") || {})[ID] || [], h = list[k];
+    if (!h || !h.a || h.a.length !== Q.length) {
+      document.body.innerHTML = '<div class="page"><div class="panel"><h2>આ ટેસ્ટનું વિશ્લેષણ ઉપલબ્ધ નથી</h2><p>જૂના ટેસ્ટમાં ફક્ત સ્કોર સચવાયો હતો. હવે આપેલા દરેક ટેસ્ટનું પૂરું વિશ્લેષણ સચવાય છે.</p><a class="btn primary" href="account.html">મારી પ્રગતિ</a></div></div>';
+      return;
+    }
+    var al = {}, ans = h.a.split("").map(function (c, i) {
+      if (h.l && h.l[i]) al[i] = h.l[i] === "g" ? "gu" : "en";
+      return c === "-" ? null : +c;
+    });
+    state = {
+      n: Q.length, name: load("ss_name") || "ઉમેદવાર", lang: (h.l && h.l.indexOf("e") >= 0 && h.l.indexOf("g") < 0) ? "en" : "gu",
+      ans: ans, al: al, startedAt: (h.t || 0) - (h.u || 0), submittedAt: h.t || 0, submitted: true, timeUp: !!h.tu
+    };
+    showResult();
   }
 
   // ---------- login & instructions ----------
@@ -347,7 +373,11 @@
       var r = evaluate(), hist = load("ss_history") || {};
       (hist[ID] = hist[ID] || []).push({
         score: fmt2(r.score), max: r.max, c: r.c, w: r.w, s: r.s,
-        date: new Date().toLocaleDateString("gu-IN", { day: "numeric", month: "short", year: "numeric" })
+        date: new Date().toLocaleDateString("gu-IN", { day: "numeric", month: "short", year: "numeric" }),
+        t: state.submittedAt, u: Math.max(0, state.submittedAt - state.startedAt), tu: state.timeUp ? 1 : 0,
+        a: state.ans.map(function (x) { return x == null ? "-" : String(x); }).join(""),
+        l: Q.map(function (it, i) { return langOf(i) === "en" ? "e" : "g"; }).join(""),
+        sec: r.secs.map(function (x) { return { c: x.c, w: x.w, s: x.s }; }) // objects: Firestore rejects nested arrays
       });
       store("ss_history", hist);
     }
@@ -433,7 +463,9 @@
     renderReview(r);
 
     $("r-source").textContent = "પ્રશ્નોનો સ્ત્રોત: " + MOCK.source + ". સમજૂતી: સફળ સેતુ ટીમ. સફળ સેતુ GSSSB કે ગુજરાત સરકાર સાથે જોડાયેલ નથી.";
+    if (REVIEW !== null) $("btn-retake").textContent = "આ ટેસ્ટ ફરી આપો";
     $("btn-retake").onclick = function () {
+      if (REVIEW !== null) { location.href = "test.html?id=" + ID; return; }
       localStorage.removeItem(KEY); state = null; rFilter = null; rSec = -1;
       $("resume-box").classList.add("hidden"); $("login-form").classList.remove("hidden");
       $("agree").checked = false; $("btn-start").disabled = true;

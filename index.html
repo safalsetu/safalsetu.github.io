@@ -41,6 +41,7 @@
 <header class="top"><div class="wrap">
   <a class="brand" href="./" aria-label="સફળ સેતુ: હોમ"><img src="assets/img/favicon.svg" alt="" width="42" height="42"><span><b>સફળ સેતુ</b><small>સપનાથી સિલેક્શન સુધી</small></span></a>
   <nav class="nav" aria-label="મુખ્ય મેનુ"><a href="./" aria-current="page">હોમ</a><a href="mock-tests.html">મોક ટેસ્ટ</a><a href="practice.html">પ્રેક્ટિસ</a><a href="exams.html">પરીક્ષા માહિતી</a><a href="about.html">અમારા વિશે</a></nav>
+  <a class="btn line sm acct-link" id="acct-link" href="account.html" hidden>લૉગિન</a>
   <a class="btn gold sm cta" href="test.html?id=cce-01">ફ્રી ટેસ્ટ આપો</a>
 </div></header>
 <!-- /layout:header -->
@@ -159,7 +160,7 @@
       <details><summary>પ્રશ્નો ક્યાંથી લીધા છે?</summary><p>CCE મોક ટેસ્ટ 1 GSSSB સંયુક્ત સ્પર્ધાત્મક પરીક્ષા (જાહેરાત ક્ર. 378/2025-26) ના પ્રાથમિક પરીક્ષાના પ્રશ્નપત્ર અને સત્તાવાર આન્સર કી પર આધારિત છે. સમજૂતી સફળ સેતુ ટીમે તૈયાર કરી છે.</p></details>
       <details><summary>મોબાઇલ પર ટેસ્ટ આપી શકાય?</summary><p>હા. ટેસ્ટ મોબાઇલ, ટેબ્લેટ અને કમ્પ્યુટર પર ચાલે છે. વચ્ચે ઇન્ટરનેટ જાય કે પેજ બંધ થાય તો ફરી ખોલતાં અધૂરો ટેસ્ટ ત્યાંથી જ ચાલુ થાય છે.</p></details>
       <details><summary>નેગેટિવ માર્કિંગ કેવી રીતે ગણાય છે?</summary><p>સાચા જવાબના +1 ગુણ, દરેક ખોટા જવાબે 0.25 ગુણ કપાય અને છોડેલા પ્રશ્નના 0 ગુણ. પરિણામમાં કેટલા ગુણ નેગેટિવથી ગયા તે પણ બતાવીએ છીએ.</p></details>
-      <details><summary>મારું પરિણામ ક્યાં સચવાય છે?</summary><p>ફક્ત તમારા જ ફોન કે બ્રાઉઝરમાં. અમે તમારું નામ કે સ્કોર અમારી પાસે મોકલતા નથી.</p></details>
+      <details><summary>મારું પરિણામ ક્યાં સચવાય છે?</summary><p>લૉગિન વગર: ફક્ત તમારા જ ફોન કે બ્રાઉઝરમાં, અમે તે અમારી પાસે મોકલતા નથી. <a href="account.html">લૉગિન</a> કરો તો તમારા ટેસ્ટ અને વિશ્લેષણ તમારા એકાઉન્ટમાં સચવાય છે અને દરેક ફોનમાં દેખાય છે.</p></details>
       <details><summary>શું સફળ સેતુ સરકારી વેબસાઇટ છે?</summary><p>ના. સફળ સેતુ એક સ્વતંત્ર શૈક્ષણિક પ્લેટફોર્મ છે અને કોઈ ભરતી બોર્ડ સાથે જોડાયેલ નથી. ફોર્મ, તારીખો અને પરિણામ માટે હંમેશાં ojas.gujarat.gov.in અને બોર્ડની સત્તાવાર વેબસાઇટ જુઓ.</p></details>
     </div>
   </div>
@@ -200,6 +201,8 @@
     </div>
   </div>
 </footer>
+<script src="assets/js/firebase-config.js"></script>
+<script type="module" src="assets/js/auth.js"></script>
 <!-- /layout:footer -->
 <script src="assets/js/stats.js"></script>
 <script src="assets/js/site.js"></script>
