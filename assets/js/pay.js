@@ -214,6 +214,27 @@
     });
   }
 
+  // Tell the Worker once per account and browser that this email has an account (members/{key}),
+  // so deleting the account and signing up again does not count as a new user for an offer.
+  var seenBusy = {};
+  function noteSeen(user) {
+    if (!user || !CFG.worker || seenBusy[user.uid]) return;
+    var done = load("ss_seen");
+    if (!Array.isArray(done)) done = [];
+    if (done.indexOf(user.uid) >= 0) return;
+    seenBusy[user.uid] = true;
+    api("/seen", user, {}).then(function () {
+      var now = load("ss_seen");
+      now = Array.isArray(now) ? now : [];
+      if (now.indexOf(user.uid) < 0) now.push(user.uid);
+      save("ss_seen", now.slice(-5));
+    }, function () { seenBusy[user.uid] = false; }); // failed: try again on the next page
+  }
+  if (window.SS_FIREBASE) {
+    window.addEventListener("ss-auth", function (e) { noteSeen(e.detail); });
+    if (window.SSAuth && window.SSAuth.ready && window.SSAuth.auth) noteSeen(window.SSAuth.auth.currentUser);
+  }
+
   window.SSPay = { owned: owned, buy: buy, whenAuth: whenAuth };
   renderBuy();
   if ($("purchases")) {
