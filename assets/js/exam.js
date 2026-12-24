@@ -482,7 +482,7 @@
   function mmss(ms) { var s = Math.round(ms / 1000); return Math.floor(s / 60) + ":" + pad(s % 60); }
   function reportLink(q, text) {
     var id = ID + "-" + q.n;
-    return "mailto:safalsetu.official@gmail.com?subject=" + encodeURIComponent("પ્રશ્નમાં ભૂલ: " + id) +
+    return "mailto:support@safalsetu.co.in?subject=" + encodeURIComponent("પ્રશ્નમાં ભૂલ: " + id) +
       "&body=" + encodeURIComponent("પ્રશ્ન ID: " + id + "\nપ્રશ્ન: " + String(text).slice(0, 200) + "\n\nભૂલ શું છે? (જવાબ / સમજૂતી / ભાષા):\n");
   }
 
