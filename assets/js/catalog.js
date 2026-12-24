@@ -21,7 +21,7 @@ window.PACKS = {
     title: "CCE મોક ટેસ્ટ પેક",
     price: 99,
     mocks: 5,
-    sale: false, // true once enough mocks of the pack are ready to sell
+    sale: true, // true once enough mocks of the pack are ready to sell
     desc: "GSSSB CCE પ્રાથમિક પરીક્ષાના 5 પૂર્ણ મોક ટેસ્ટ: દરેકમાં 148 થી 150 પ્રશ્નો (સત્તાવાર key માં રદ થયેલા પ્રશ્નો સિવાય), 120 મિનિટ, −0.25 નેગેટિવ માર્કિંગ, પરિણામ પછી દરેક પ્રશ્નની ગુજરાતી સમજૂતી અને વિભાગવાર વિશ્લેષણ."
   }
 };
