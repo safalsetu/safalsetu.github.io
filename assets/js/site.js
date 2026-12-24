@@ -81,7 +81,8 @@
         var ok = pickedOk;
         fb = '<div class="explain" role="status"><span class="verdict ' + (ok ? "ok" : "no") + '">' +
           (ok ? "સાચો જવાબ! 🎉" : "ખોટો જવાબ. સાચો જવાબ: " + right.map(function (k) { return LETTERS[k]; }).join(", ")) + "</span>" +
-          (q.exp ? "<p><b>સમજૂતી:</b> " + esc(q.exp) + "</p>" : "") + "</div>";
+          (q.exp ? "<p><b>સમજૂતી:</b> " + esc(q.exp) + "</p>" : '<p class="src">જવાબ GSSSB ની સત્તાવાર આન્સર કી મુજબ. આ પ્રશ્નની સમજૂતી હજી ઉમેરાઈ નથી.</p>') +
+          '<a class="report" href="' + esc(reportLink(item.id || item.mock + "-" + q.n, v.t)) + '">⚑ ભૂલ જણાવો</a></div>';
       }
       el.innerHTML = meta + body + options + fb;
       sizeImgs(el);
@@ -106,6 +107,12 @@
     };
   }
 
+  /* "ભૂલ જણાવો": opens the student's mail app with the question already filled in */
+  function reportLink(id, text) {
+    return "mailto:safalsetu.official@gmail.com?subject=" + encodeURIComponent("પ્રશ્નમાં ભૂલ: " + id) +
+      "&body=" + encodeURIComponent("પ્રશ્ન ID: " + id + "\nપ્રશ્ન: " + String(text).slice(0, 200) + "\n\nભૂલ શું છે? (જવાબ / સમજૂતી / ભાષા):\n");
+  }
+
   function waLink(text) { return "https://wa.me/?text=" + encodeURIComponent(text); }
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -113,5 +120,5 @@
     if (y) y.textContent = new Date().getFullYear();
   });
 
-  window.SS = { esc: esc, load: load, store: store, toast: toast, loadMock: loadMock, flatten: flatten, question: question, answerFor: answerFor, waLink: waLink, LETTERS: LETTERS };
+  window.SS = { esc: esc, load: load, store: store, toast: toast, loadMock: loadMock, flatten: flatten, question: question, answerFor: answerFor, waLink: waLink, reportLink: reportLink, LETTERS: LETTERS };
 })();

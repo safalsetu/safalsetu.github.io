@@ -239,7 +239,7 @@ a.chip{text-decoration:none}
 
 /* ---------- footer ---------- */
 .foot{background:var(--ink);color:#C2CFCC;padding-block:44px 32px;font-size:15.5px}
-.foot .cols{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:28px}
+.foot .cols{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:28px}
 .foot h3{color:#fff;font-size:18px;margin-bottom:10px}
 .foot ul{list-style:none;padding:0;margin:0;display:grid;gap:4px}
 .foot a{color:#E3EDEB;text-decoration:none;display:inline-flex;min-height:36px;align-items:center}
@@ -362,3 +362,29 @@ a.chip{text-decoration:none}
 .adm .st.created{background:var(--bg);color:var(--muted)}
 .adm .st.refunded{background:var(--red-l);color:var(--red)}
 .adm .linkbtn{color:var(--red)}
+
+/* ---------- report link, practice topics, mistakes notebook ---------- */
+.report{display:inline-flex;align-items:center;min-height:44px;font-size:14.5px;color:var(--muted)}
+.chips.topics .chip{padding:8px 13px;min-height:44px;font-size:15.5px;font-weight:600}
+.notebook{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;background:var(--gold-l);border-left:5px solid var(--gold);border-radius:12px;padding:14px 18px;margin-bottom:22px}
+.notebook p{margin:0}
+.notebook b{font-family:var(--ff-h);font-size:20px}
+
+/* ---------- pack promo (home, mock-tests), sample, sticky buy bar ---------- */
+.promo{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;background:#fff;border:2px solid var(--gold);border-radius:18px;padding:clamp(20px,4vw,40px);box-shadow:var(--shadow)}
+.promo h2{margin-bottom:.3em}
+.promo .side{background:var(--gold-l);border-radius:14px;padding:22px}
+.promo .side .btn{width:100%;margin-top:6px}
+.promo .side .btn+.btn{margin-top:10px}
+@media(max-width:760px){.promo{grid-template-columns:1fr}}
+@media(min-width:900px){.card.packone{grid-column:span 2}}
+.card.packone{border:2px solid var(--gold);background:linear-gradient(0deg,#fff,#fff)}
+.card.packone .btns .btn{margin:0}
+.shot{display:block;width:100%;max-width:420px;height:auto;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin-inline:auto}
+.buybar{display:none}
+@media(max-width:860px){
+  .buybar.on{display:flex;align-items:center;justify-content:space-between;gap:12px;position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:29;background:#fff;border-top:2px solid var(--gold);padding:8px 16px;box-shadow:0 -8px 20px -14px rgba(15,30,29,.4)}
+  .buybar b{font:800 26px/1 var(--ff-h);color:var(--teal)}
+  .buybar small{display:block;font-size:13px;color:var(--muted)}
+  body.has-buybar{padding-bottom:calc(136px + env(safe-area-inset-bottom))}
+}

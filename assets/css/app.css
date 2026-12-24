@@ -228,3 +228,17 @@ table.sum tfoot td{font-weight:700;background:#FAFBFB}
 /* paid mock gate (exam.js paywall) */
 #paywall .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 #paywall p{line-height:1.7}
+
+/* pack / next test card, redo mode and report link on the result page */
+.packcard{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--gold-l);border:2px solid var(--gold)}
+.packcard h2{margin:0 0 6px}
+.packcard p{margin:0;max-width:56ch}
+@media (max-width:600px){.packcard .btn{width:100%}}
+.redo{display:flex;gap:10px;align-items:flex-start;background:var(--teal-l);border-radius:10px;padding:12px 14px;margin:0 0 14px;cursor:pointer}
+.redo input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--teal)}
+.rq button.ropt{width:100%;font:inherit;text-align:left;color:inherit;background:#fff;border-color:var(--line);min-height:44px;cursor:pointer}
+.rq button.ropt.correct{background:#E3F2E7}
+.rq button.ropt.wrong{background:#FBE6E4}
+.rq button.ropt:disabled{cursor:default}
+.rq.hide .exp,.rq.hide .bonus-note{display:none}
+.report{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:var(--muted)}

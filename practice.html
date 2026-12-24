@@ -46,7 +46,7 @@
   <div class="wrap">
     <div class="crumb"><a href="./">હોમ</a> › પ્રેક્ટિસ</div>
     <h1>ઝડપી પ્રેક્ટિસ</h1>
-    <p class="lead">વિભાગ પસંદ કરો અને 10 પ્રશ્નનો નાનો સેટ ઉકેલો. દરેક જવાબ પછી તરત સાચો જવાબ અને સમજૂતી.</p>
+    <p class="lead">GSSSB CCE ના વાસ્તવિક પ્રશ્નપત્રોના 4,900 થી વધુ પ્રશ્નો, ટૉપિક મુજબ. 10 પ્રશ્નનો નાનો સેટ ઉકેલો, દરેક જવાબ પછી તરત સાચો જવાબ જુઓ. ફ્રી, લૉગિન વગર.</p>
   </div>
 </section>
 
@@ -56,10 +56,18 @@
     <div id="setup" class="qcard setup">
       <p id="loading">પ્રશ્નો લોડ થઈ રહ્યા છે…</p>
       <div id="setup-body" class="hidden">
+        <div class="notebook hidden" id="notebook">
+          <p><b>મારી ભૂલો: <span id="nb-n"></span></b><br>ખોટા પડેલા પ્રશ્નો અહીં ભેગા થાય છે. સાચો જવાબ આપો એટલે યાદીમાંથી નીકળી જાય. યાદી આ ફોનમાં જ સચવાય છે.</p>
+          <button type="button" class="btn gold sm" id="nb-go">ભૂલો ફરી ઉકેલો →</button>
+        </div>
         <h2 style="font-size:26px;margin-bottom:4px">કયા વિભાગની પ્રેક્ટિસ કરવી છે?</h2>
-        <p class="src" style="margin:0">પ્રશ્નો: GSSSB CCE પ્રાથમિક પરીક્ષાનું વાસ્તવિક પ્રશ્નપત્ર (જાહેરાત 378/2025-26).</p>
+        <p class="src" style="margin:0">પ્રશ્નો અને જવાબ: GSSSB CCE પ્રાથમિક પરીક્ષાના પ્રશ્નપત્રો અને સત્તાવાર આન્સર કી (જાહેરાત 378/2025-26). અમુક પ્રશ્નોમાં ગુજરાતી સમજૂતી પણ છે.</p>
         <h3>વિભાગ</h3>
         <div class="chips" id="secs" role="group" aria-label="વિભાગ"></div>
+        <div id="topic-box" class="hidden">
+          <h3>ટૉપિક</h3>
+          <div class="chips topics" id="topics" role="group" aria-label="ટૉપિક"></div>
+        </div>
         <h3>પ્રશ્નોની સંખ્યા</h3>
         <div class="chips" id="counts" role="group" aria-label="પ્રશ્નોની સંખ્યા">
           <button type="button" class="chip" data-n="10" aria-pressed="true">10 પ્રશ્નો <small>≈ 8 મિનિટ</small></button>
@@ -96,7 +104,7 @@
         <p class="lead" style="margin:8px auto 18px" id="msg"></p>
         <div class="btns" style="justify-content:center">
           <button type="button" class="btn teal" id="again">નવો સેટ →</button>
-          <button type="button" class="btn line" id="change">વિભાગ બદલો</button>
+          <button type="button" class="btn line" id="change">ટૉપિક બદલો</button>
           <a class="btn line" href="test.html?id=cce-01">પૂર્ણ મોક ટેસ્ટ</a>
         </div>
       </div>
@@ -121,6 +129,10 @@
         <ul><li><a href="mock-tests.html">મોક ટેસ્ટ</a></li><li><a href="practice.html">ઝડપી પ્રેક્ટિસ</a></li><li><a href="exams.html">પરીક્ષા માહિતી</a></li><li><a href="about.html">અમારા વિશે</a></li></ul>
       </div>
       <div>
+        <h3>પરીક્ષા પેટર્ન</h3>
+        <ul><li><a href="gsssb-cce-syllabus.html">CCE સિલેબસ</a></li><li><a href="lrd-exam-pattern.html">LRD (લોકરક્ષક)</a></li><li><a href="psi-exam-pattern.html">PSI</a></li><li><a href="talati-exam-pattern.html">તલાટી</a></li></ul>
+      </div>
+      <div>
         <h3>જોડાઓ</h3>
         <ul><li><a href="https://www.instagram.com/safalsetu/" target="_blank" rel="noopener">Instagram: @safalsetu</a></li><li><a href="https://ojas.gujarat.gov.in/" target="_blank" rel="noopener">OJAS (સત્તાવાર ભરતી પોર્ટલ)</a></li><li><a href="about.html#privacy">ગોપનીયતા</a></li><li><a href="terms.html">નિયમો, રિફંડ અને સંપર્ક</a></li></ul>
       </div>
@@ -136,6 +148,7 @@
 <!-- /layout:footer -->
 <script src="assets/js/stats.js"></script>
 <script src="assets/js/site.js"></script>
+<script src="data/bank/index.js"></script>
 <script src="assets/js/practice.js"></script>
 </body>
 </html>

@@ -102,6 +102,10 @@
         <ul><li><a href="mock-tests.html">મોક ટેસ્ટ</a></li><li><a href="practice.html">ઝડપી પ્રેક્ટિસ</a></li><li><a href="exams.html">પરીક્ષા માહિતી</a></li><li><a href="about.html">અમારા વિશે</a></li></ul>
       </div>
       <div>
+        <h3>પરીક્ષા પેટર્ન</h3>
+        <ul><li><a href="gsssb-cce-syllabus.html">CCE સિલેબસ</a></li><li><a href="lrd-exam-pattern.html">LRD (લોકરક્ષક)</a></li><li><a href="psi-exam-pattern.html">PSI</a></li><li><a href="talati-exam-pattern.html">તલાટી</a></li></ul>
+      </div>
+      <div>
         <h3>જોડાઓ</h3>
         <ul><li><a href="https://www.instagram.com/safalsetu/" target="_blank" rel="noopener">Instagram: @safalsetu</a></li><li><a href="https://ojas.gujarat.gov.in/" target="_blank" rel="noopener">OJAS (સત્તાવાર ભરતી પોર્ટલ)</a></li><li><a href="about.html#privacy">ગોપનીયતા</a></li><li><a href="terms.html">નિયમો, રિફંડ અને સંપર્ક</a></li></ul>
       </div>
@@ -140,15 +144,28 @@
   const PACKS = window.PACKS || {};
   function drawCards() {
     const mine = SS.load("ss_packs") || [];
+    const shown = {};
     document.getElementById("cards").innerHTML = window.CATALOG.map(m => {
+      // A pack this student does not own is one card, not one per test
+      if (m.pack && PACKS[m.pack] && !mine.includes(m.pack)) {
+        if (shown[m.pack]) return "";
+        shown[m.pack] = true;
+        const p = PACKS[m.pack], tests = window.CATALOG.filter(x => x.pack === m.pack);
+        return `<article class="card packone">
+      <div class="tags"><span class="tag pack">₹${esc(p.price)} • ${tests.length} ટેસ્ટ</span><span class="tag">GSSSB CCE</span></div>
+      <h3>${esc(p.title)}</h3>
+      <p>${esc(p.desc)}</p>
+      <ul class="pack-list">${tests.map(x => `<li><b>${esc(x.title)}</b><span class="tag">${x.questions} પ્રશ્નો</span></li>`).join("")}</ul>
+      <div class="btns"><a class="btn gold" href="pack.html">₹${esc(p.price)} નું પેક જુઓ →</a></div>
+    </article>`;
+      }
       const h = hist[m.id] || [], last = h[h.length - 1];
       const best = h.length ? Math.max(...h.map(x => +x.score)) : null;
       const p = m.pack && PACKS[m.pack], owned = p && mine.includes(m.pack);
       const tag = !m.live ? '<span class="tag">ટૂંક સમયમાં</span>'
-        : p ? (owned ? '<span class="tag live">ખરીદેલું</span>' : `<span class="tag pack">₹${esc(p.price)} પેક</span>`)
+        : owned ? '<span class="tag live">ખરીદેલું</span>'
         : '<span class="tag live">ફ્રી</span>';
       const btn = !m.live ? '<button class="btn line" type="button" disabled>ટૂંક સમયમાં</button>'
-        : (p && !owned) ? `<a class="btn gold" href="pack.html">${esc(p.title)} જુઓ →</a>`
         : `<a class="btn ${last ? "line" : "teal"}" href="test.html?id=${encodeURIComponent(m.id)}">${last ? "ફરી ટેસ્ટ આપો" : "ટેસ્ટ શરૂ કરો"} →</a>`;
       return `<article class="card${m.live ? "" : " soon"}">
       <div class="tags">${tag}<span class="tag">GSSSB CCE</span></div>

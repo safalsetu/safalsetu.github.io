@@ -23,6 +23,20 @@
     box.classList.remove("hidden");
   }
 
+  // ---- pack promo: buyers see a way back to their tests instead ----
+  var promo = document.getElementById("home-pack"), pack = (window.PACKS || {}).cce5;
+  if (promo && (!pack || !pack.sale)) promo.closest("section").classList.add("hidden");
+  else if (promo) {
+    promo.querySelector(".price b").textContent = "₹" + pack.price;
+    if ((SS.load("ss_packs") || []).indexOf("cce5") >= 0) {
+      promo.querySelector("h2").textContent = "તમારું પેક ખુલ્લું છે";
+      promo.querySelector(".price").remove();
+      var go = document.getElementById("home-pack-go");
+      go.href = "mock-tests.html"; go.textContent = "મારા ટેસ્ટ જુઓ →";
+      go.nextElementSibling.remove();
+    } else document.getElementById("home-pack-go").onclick = function () { if (window.ssTrack) ssTrack("click-pack-home", "હોમ પરથી પેક ક્લિક"); };
+  }
+
   // ---- question of the day ----
   var el = document.getElementById("daily");
   var live = (window.CATALOG || []).filter(function (m) { return m.live && !m.pack; });

@@ -152,6 +152,7 @@
           '<p class="muted">લૉગિન: ' + esc(user.email || "") + ". ચુકવણી Razorpay થી સુરક્ષિત થાય છે; કાર્ડ કે UPI ની વિગત સફળ સેતુ પાસે આવતી નથી.</p>";
       }
       root.innerHTML = head + body + '<p id="buy-msg" class="acct-msg" role="status"></p>';
+      stickyBar(root, open && !mine ? p : null);
       var btn = $("buy-btn");
       if (btn) btn.onclick = function () {
         btn.disabled = true;
@@ -164,6 +165,25 @@
     if (window.SS_FIREBASE) whenAuth().then(function (user) {
       return (user ? owned() : Promise.resolve([])).then(function (packs) { draw(user, packs); });
     }).catch(function (e) { console.warn("pack", e); });
+  }
+
+  // Phones: price and buy button stay above the tab bar while the buy box is off screen
+  function stickyBar(root, p) {
+    var bar = $("buybar");
+    if (!p) { if (bar) { bar.remove(); document.body.classList.remove("has-buybar"); } return; }
+    if (bar || !window.IntersectionObserver) return;
+    bar = document.createElement("div");
+    bar.id = "buybar"; bar.className = "buybar";
+    bar.innerHTML = "<div><b>₹" + esc(p.price) + "</b><small>" + esc(p.mocks) + ' મોક ટેસ્ટ, એક વખતની ચુકવણી</small></div><button class="btn gold sm" type="button">ખરીદો →</button>';
+    document.body.appendChild(bar);
+    document.body.classList.add("has-buybar");
+    bar.querySelector("button").onclick = function () {
+      if (window.ssTrack) ssTrack("click-buybar", "નીચેનું ખરીદો બટન");
+      root.scrollIntoView({ block: "center", behavior: "smooth" });   // payment messages appear in the box
+      var go = root.querySelector(".btn.gold");
+      if (go && !go.disabled) go.click();
+    };
+    new IntersectionObserver(function (es) { bar.classList.toggle("on", !es[es.length - 1].isIntersecting); }).observe(root);
   }
 
   /* ---------- account.html: મારી ખરીદી ---------- */

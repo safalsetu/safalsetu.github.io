@@ -1,6 +1,10 @@
 /* Anonymous visit counter (GoatCounter: no cookies, no personal data). */
 (function () {
   "use strict";
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a.report");
+    if (a && window.ssTrack) window.ssTrack("report-question", "ભૂલ જણાવો ક્લિક");
+  });
   var ENDPOINT = "https://safalsetu.goatcounter.com/count";
   if (location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.protocol === "file:") {
     window.ssTrack = function () {}; return;

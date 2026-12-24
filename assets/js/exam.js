@@ -45,6 +45,8 @@
   var canon = document.querySelector('link[rel="canonical"]'); // ss-canon
   if (canon) canon.href = "https://safalsetu.co.in/test.html?id=" + ID;
   var MOCK, Q = [], SECS = [], state = null, draft = null, tick = null;
+  var ENTRY = null;      // this mock's catalog row (pack: paid mock)
+  var lapAt = null;      // when the open question came on screen; null while it is not visible
 
   function addScript(src, module) {
     return new Promise(function (resolve, reject) {
@@ -58,6 +60,7 @@
   // paid/<pack>/mocks/<id>, which only accounts that bought the pack can read (tools/firestore.rules).
   addScript("assets/js/catalog.js").catch(function () {}).then(function () {
     var entry = (window.CATALOG || []).filter(function (m) { return m.id === ID; })[0];
+    ENTRY = entry || null;
     if (entry && entry.pack) return loadPaid(entry);
     return addScript("data/" + ID + ".js").then(function () {
       MOCK = window.MOCKS && window.MOCKS[ID]; MOCK ? init() : fail();
@@ -160,7 +163,7 @@
     });
     state = {
       n: Q.length, name: load("ss_name") || "ઉમેદવાર", lang: (h.l && h.l.indexOf("e") >= 0 && h.l.indexOf("g") < 0) ? "en" : "gu",
-      ans: ans, al: al, startedAt: (h.t || 0) - (h.u || 0), submittedAt: h.t || 0, submitted: true, timeUp: !!h.tu
+      ans: ans, al: al, tq: h.q ? h.q.split(",").map(function (x) { return +x * 1000; }) : null, startedAt: (h.t || 0) - (h.u || 0), submittedAt: h.t || 0, submitted: true, timeUp: !!h.tu
     };
     showResult();
   }
@@ -231,6 +234,7 @@
     $("x-cand2").textContent = state.name;
     $("x-avatar").textContent = state.name.trim().charAt(0).toUpperCase();
     $("lang-sel").value = state.lang;
+    lapAt = null;
     buildTabs();
     goTo(state.cur);
     clearInterval(tick);
@@ -271,8 +275,19 @@
     }).join("");
   }
 
+  // Add the time since lapAt to the question on screen (ms per question in state.tq)
+  function lap() {
+    var now = Date.now();
+    if (lapAt !== null && state) {
+      if (!state.tq) state.tq = Q.map(function () { return 0; });
+      state.tq[state.cur] += Math.max(0, now - lapAt);
+    }
+    lapAt = now;
+  }
+
   function goTo(i) {
     if (i < 0 || i >= Q.length) return;
+    lap();
     state.cur = i;
     if (state.st[i] === "nv") state.st[i] = "na";
     draft = state.ans[i];
@@ -362,7 +377,10 @@
       }
     });
     document.addEventListener("visibilitychange", function () {
-      if (document.hidden && state && !state.submitted && !$("scr-exam").classList.contains("hidden")) {
+      var inExam = state && !state.submitted && !$("scr-exam").classList.contains("hidden");
+      if (!document.hidden && inExam) lapAt = Date.now();
+      if (document.hidden && inExam) {
+        lap(); lapAt = null;
         state.away = (state.away || 0) + 1; store(KEY, state);
       }
     });
@@ -426,6 +444,8 @@
   function finalize(timeUp) {
     clearInterval(tick);
     if (!state.submitted) {
+      if (lapAt !== null) lap();
+      lapAt = null;
       state.submitted = true;
       if (window.ssTrack) ssTrack("test-submit-" + ID, "ટેસ્ટ સબમિટ: " + MOCK.title);
       state.submittedAt = Math.min(Date.now(), state.endsAt);
@@ -438,15 +458,58 @@
         t: state.submittedAt, u: Math.max(0, state.submittedAt - state.startedAt), tu: state.timeUp ? 1 : 0,
         a: state.ans.map(function (x) { return x == null ? "-" : String(x); }).join(""),
         l: Q.map(function (it, i) { return langOf(i) === "en" ? "e" : "g"; }).join(""),
+        q: state.tq ? state.tq.map(function (x) { return Math.round(x / 1000); }).join(",") : "", // seconds per question
         sec: r.secs.map(function (x) { return { c: x.c, w: x.w, s: x.s }; }) // objects: Firestore rejects nested arrays
       });
       store("ss_history", hist);
+      if (!(ENTRY && ENTRY.pack)) saveMistakes(r); // paid questions never go into the browser's notebook
     }
     if (timeUp) toast("સમય પૂરો થયો. તમારો ટેસ્ટ આપોઆપ સબમિટ થયો છે.", 5000);
     showResult();
   }
 
+  // "મારી ભૂલો" on practice.html (ss_wrong): wrong answers of free mocks go in, later correct ones come out
+  function saveMistakes(r) {
+    var list = load("ss_wrong") || [], byId = {};
+    list.forEach(function (x) { byId[x.id] = x; });
+    Q.forEach(function (it, i) {
+      var id = ID + "-" + it.q.n;
+      if (r.items[i] === "c") delete byId[id];
+      else if (r.items[i] === "w") byId[id] = { id: id, m: ID, n: it.q.n, t: Date.now() };
+    });
+    store("ss_wrong", Object.keys(byId).map(function (k) { return byId[k]; }).slice(-300));
+  }
+  function mmss(ms) { var s = Math.round(ms / 1000); return Math.floor(s / 60) + ":" + pad(s % 60); }
+  function reportLink(q, text) {
+    var id = ID + "-" + q.n;
+    return "mailto:safalsetu.official@gmail.com?subject=" + encodeURIComponent("પ્રશ્નમાં ભૂલ: " + id) +
+      "&body=" + encodeURIComponent("પ્રશ્ન ID: " + id + "\nપ્રશ્ન: " + String(text).slice(0, 200) + "\n\nભૂલ શું છે? (જવાબ / સમજૂતી / ભાષા):\n");
+  }
+
+  // What to do after this test: the next mock of an owned pack, or the pack itself
+  function renderPack() {
+    var box = $("r-pack");
+    if (!box) return;
+    var hist = load("ss_history") || {}, own = load("ss_packs") || [];
+    var packId = "cce5", pack = (window.PACKS || {})[packId];
+    var mocks = (window.CATALOG || []).filter(function (m) { return m.pack === packId && m.live; });
+    var owned = own.indexOf(packId) >= 0 || !!(ENTRY && ENTRY.pack === packId);
+    if (!pack || !mocks.length || (!owned && !pack.sale)) { box.classList.add("hidden"); return; }
+    if (owned) {
+      var nx = mocks.filter(function (m) { return m.id !== ID && !(hist[m.id] || []).length; })[0];
+      box.innerHTML = nx ? '<div><h2>આગળનો ટેસ્ટ: ' + esc(nx.title) + "</h2><p>" + nx.questions + " પ્રશ્નો • " + nx.minutes + " મિનિટ. પહેલાં નીચે આ ટેસ્ટની ભૂલો જોઈ લો.</p></div>" +
+        '<a class="btn gold" href="test.html?id=' + encodeURIComponent(nx.id) + '">' + esc(nx.title) + " શરૂ કરો →</a>" : "";
+      box.classList.toggle("hidden", !nx);
+    } else {
+      box.innerHTML = '<div><h2>હવે બીજા ' + mocks.length + " પેપર પર તૈયારી ચકાસો</h2><p>" + mocks.length +
+        " સત્તાવાર પ્રશ્નપત્ર પરથી પૂર્ણ મોક ટેસ્ટ, દરેક પ્રશ્નની ગુજરાતી સમજૂતી અને આવું જ વિશ્લેષણ. એક વખતની ચુકવણી.</p>" + '</div><a class="btn gold" id="r-pack-go" href="pack.html">₹' + esc(pack.price) + " નું પેક જુઓ →</a>";
+      $("r-pack-go").onclick = function () { if (window.ssTrack) ssTrack("click-pack-result", "પરિણામ પરથી પેક ક્લિક"); };
+      box.classList.remove("hidden");
+    }
+  }
+
   // ---------- result ----------
+  var hideAns = false;   // "ફરી ઉકેલો": answers stay hidden until an option is tapped
   var rFilter = null, rSec = -1;
 
   function showResult() {
@@ -469,6 +532,16 @@
     if (worst && worst.lost > 0) tips.push("<p>સૌથી વધુ ગુણ <b>" + esc(SECS[worst.k].name) + "</b> વિભાગમાં ગયા (" + fmt2(worst.lost) + " ગુણ). રિવિઝન ત્યાંથી શરૂ કરો.</p>");
     if (attempted && acc < 60) tips.push("<p>ચોકસાઈ " + acc + "% છે. અંદાજે જવાબ આપતાં પહેલાં ઓછામાં ઓછા બે ખોટા વિકલ્પ દૂર કરો; 4 માંથી 2 વિકલ્પ બાકી હોય ત્યારે જ જોખમ લેવું ગણિતની રીતે ફાયદાકારક છે.</p>");
     else if (attempted && acc >= 85 && r.s > 20) tips.push("<p>ચોકસાઈ ખૂબ સારી (" + acc + "%) છે, પણ " + r.s + " પ્રશ્નો છૂટી ગયા. ઝડપ વધારવા માટે રોજ સમય બાંધીને પ્રેક્ટિસ કરો.</p>");
+    if (state.tq) {
+      var slowW = 0, slowT = 0;
+      Q.forEach(function (it, i) { if (r.items[i] !== "c" && state.tq[i] >= 90000) { slowW++; slowT += state.tq[i]; } });
+      var slow = SECS.map(function (x) {
+        for (var i = x.start, t = 0; i < x.end; i++) t += state.tq[i] || 0;
+        return { name: x.name, avg: t / Math.max(1, x.end - x.start) };
+      }).sort(function (a, b) { return b.avg - a.avg; })[0];
+      if (attempted >= 30) tips.push("<p>પ્રશ્ન દીઠ સૌથી વધુ સમય <b>" + esc(slow.name) + "</b> માં: સરેરાશ " + mmss(slow.avg) + " મિનિટ.</p>");
+      if (slowW) tips.push("<p><b>" + slowW + " પ્રશ્નો</b> પર દોઢ મિનિટથી વધુ સમય આપ્યો પણ ગુણ ન મળ્યા (કુલ " + mmss(slowT) + " મિનિટ). આવા પ્રશ્ન માર્ક કરીને આગળ વધો.</p>");
+    }
     if (state.timeUp) tips.push("<p>સમય પૂરો થતાં ટેસ્ટ આપોઆપ સબમિટ થયો. આગલી વખતે છેલ્લી 10 મિનિટ માર્ક કરેલા પ્રશ્નો માટે રાખો.</p>");
 
     $("r-summary").innerHTML =
@@ -486,13 +559,19 @@
       '<div class="insight">' + tips.join("") + "</div>";
 
     // section table
+    var avg = function (from, to) {   // average time per question in Q[from..to)
+      for (var i = from, t = 0; i < to; i++) t += state.tq[i] || 0;
+      return "<td>" + mmss(t / Math.max(1, to - from)) + "</td>";
+    };
     var tr = r.secs.map(function (x, k) {
       var n = SECS[k].end - SECS[k].start, at = x.c + x.w;
       return "<tr><td>" + esc(SECS[k].name) + "</td><td>" + n + "</td><td>" + at + "</td><td>" + x.c + "</td><td>" + x.w + "</td><td>" + x.s +
-        "</td><td><b>" + fmt2(x.c * m.correct + x.w * m.wrong) + "</b></td><td>" + (at ? Math.round(x.c / at * 100) + "%" : "–") + "</td></tr>";
+        "</td><td><b>" + fmt2(x.c * m.correct + x.w * m.wrong) + "</b></td><td>" + (at ? Math.round(x.c / at * 100) + "%" : "–") + "</td>" + (state.tq ? avg(SECS[k].start, SECS[k].end) : "") + "</tr>";
     }).join("");
-    $("r-sections").innerHTML = "<thead><tr><th>વિભાગ</th><th>પ્રશ્નો</th><th>પ્રયાસ</th><th>સાચા</th><th>ખોટા</th><th>છોડેલા</th><th>સ્કોર</th><th>ચોકસાઈ</th></tr></thead><tbody>" + tr +
-      "</tbody><tfoot><tr><td>કુલ</td><td>" + Q.length + "</td><td>" + attempted + "</td><td>" + r.c + "</td><td>" + r.w + "</td><td>" + r.s + "</td><td>" + fmt2(r.score) + "</td><td>" + (attempted ? acc + "%" : "–") + "</td></tr></tfoot>";
+    $("r-sections").innerHTML = "<thead><tr><th>વિભાગ</th><th>પ્રશ્નો</th><th>પ્રયાસ</th><th>સાચા</th><th>ખોટા</th><th>છોડેલા</th><th>સ્કોર</th><th>ચોકસાઈ</th>" + (state.tq ? "<th>સમય/પ્રશ્ન</th>" : "") + "</tr></thead><tbody>" + tr +
+      "</tbody><tfoot><tr><td>કુલ</td><td>" + Q.length + "</td><td>" + attempted + "</td><td>" + r.c + "</td><td>" + r.w + "</td><td>" + r.s + "</td><td>" + fmt2(r.score) + "</td><td>" + (attempted ? acc + "%" : "–") + "</td>" + (state.tq ? avg(0, Q.length) : "") + "</tr></tfoot>";
+
+    renderPack();
 
     // weak topics
     var topics = Object.keys(r.topics).map(function (k) {
@@ -521,12 +600,17 @@
     Array.prototype.forEach.call($("r-secfilters").querySelectorAll("button"), function (b) {
       b.onclick = function () { rSec = +b.dataset.s; showResult(); };
     });
+    if ($("r-redo")) {
+      $("r-redo").checked = hideAns;
+      $("r-redo").onchange = function () { hideAns = this.checked; renderReview(r); };
+    }
     renderReview(r);
 
     $("r-source").textContent = "પ્રશ્નોનો સ્ત્રોત: " + MOCK.source + ". સમજૂતી: સફળ સેતુ ટીમ. સફળ સેતુ GSSSB કે ગુજરાત સરકાર સાથે જોડાયેલ નથી.";
     if (REVIEW !== null) $("btn-retake").textContent = "આ ટેસ્ટ ફરી આપો";
     $("btn-retake").onclick = function () {
       if (REVIEW !== null) { location.href = "test.html?id=" + ID; return; }
+      hideAns = false;
       localStorage.removeItem(KEY); state = null; rFilter = null; rSec = -1;
       $("resume-box").classList.add("hidden"); $("login-form").classList.remove("hidden");
       $("agree").checked = false; $("btn-start").disabled = true;
@@ -554,16 +638,31 @@
       var tag = res === "c" ? '<span class="tag ok">સાચો +1</span>' : res === "w" ? '<span class="tag bad">ખોટો −0.25</span>' : '<span class="tag skip">છોડેલો 0</span>';
       var opts = v.o.map(function (o, k) {
         var isAns = ansFor(q, state.lang).indexOf(k) >= 0, mine = a === k;
+        if (hideAns) return '<button type="button" class="ropt try" data-k="' + k + '"><b>(' + LETTERS[k] + ")</b><span>" + esc(o.t) + '<span class="oimgs">' + imgs(o.i) + '</span></span><span class="mk"></span></button>';
         var cls = isAns ? " correct" : mine ? " wrong" : "";
         var mk = isAns ? (mine ? "✓ સાચો જવાબ (તમારો)" : "✓ સાચો જવાબ") : mine ? "✗ તમારો જવાબ" : "";
         return '<div class="ropt' + cls + '"><b>(' + LETTERS[k] + ")</b><span>" + esc(o.t) + '<span class="oimgs">' + imgs(o.i) + '</span></span><span class="mk">' + mk + "</span></div>";
       }).join("");
-      out.push('<article class="rq"><div class="top"><b>પ્રશ્ન ' + (i + 1) + "</b>" + tag +
+      var spent = state.tq && state.tq[i] >= 500 ? '<span class="tag topic">⏱ ' + mmss(state.tq[i]) + "</span>" : "";
+      out.push('<article class="rq' + (hideAns ? " hide" : "") + '" data-i="' + i + '"><div class="top"><b>પ્રશ્ન ' + (i + 1) + "</b>" + tag + spent +
         '<span class="tag topic">' + esc(SECS[it.si].name) + "</span>" + (q.topic ? '<span class="tag topic">' + esc(q.topic) + "</span>" : "") + "</div>" +
         '<div class="qtext">' + esc(v.t) + '</div><div class="qimgs">' + imgs(v.i) + "</div>" + opts +
         (q.bonus ? '<div class="bonus-note">નોંધ: સત્તાવાર આન્સર કી મુજબ આ પ્રશ્નમાં એક કરતાં વધુ વિકલ્પ સાચા ગણાયા છે; તેમાંથી કોઈ પણ પસંદ કરનારને પૂરા ગુણ મળે છે.</div>' : "") +
-        (q.exp ? '<div class="exp"><b>સમજૂતી:</b> ' + esc(q.exp) + "</div>" : "") + "</article>");
+        (q.exp ? '<div class="exp"><b>સમજૂતી:</b> ' + esc(q.exp) + "</div>" : "") +
+        '<a class="report no-print" href="' + esc(reportLink(q, v.t)) + '">⚑ ભૂલ જણાવો</a></article>');
     });
     $("r-list").innerHTML = out.length ? out.join("") : '<p class="note">આ ફિલ્ટરમાં કોઈ પ્રશ્ન નથી.</p>';
+    if (hideAns) Array.prototype.forEach.call($("r-list").querySelectorAll("button.try"), function (b) {
+      b.onclick = function () {
+        var art = b.closest(".rq"), right = ansFor(Q[+art.dataset.i].q, state.lang), k = +b.dataset.k;
+        Array.prototype.forEach.call(art.querySelectorAll("button.try"), function (x) {
+          var xk = +x.dataset.k, ok = right.indexOf(xk) >= 0;
+          x.disabled = true;
+          if (ok) x.classList.add("correct"); else if (xk === k) x.classList.add("wrong");
+          x.querySelector(".mk").textContent = ok ? "✓ સાચો જવાબ" : xk === k ? "✗ આ વખતનો જવાબ" : "";
+        });
+        art.classList.remove("hide");
+      };
+    });
   }
 })();
