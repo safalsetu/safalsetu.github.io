@@ -92,6 +92,9 @@ async function start() {
   const auth = A.getAuth(app);
   auth.languageCode = "gu";
   const db = F.getFirestore(app);
+  // pay.js, exam.js (paid mocks) and admin.js reuse this Firebase session
+  Object.assign(window.SSAuth, { auth, db, A, F });
+  window.dispatchEvent(new Event("ss-auth-init"));
   const link = $("acct-link");
   if (link) link.hidden = false;
   let timer = null;
@@ -132,8 +135,17 @@ async function start() {
     window.SSAuth.ready = true;
     window.SSAuth.user = user ? user.uid : null;
     if (user) window.dispatchEvent(new Event("ss-synced")); // progress.js re-renders with the merged data
+    window.dispatchEvent(new CustomEvent("ss-auth", { detail: user })); // pay.js: purchases follow the login
     if (root) render(user, stats);
+    const next = user && root && safeNext();
+    if (next) location.replace(next); // came from "લૉગિન કરીને ખરીદો" or a paid test
   });
+
+  // account.html?next=...: only pages of this site, so the link cannot send people elsewhere
+  function safeNext() {
+    const n = new URLSearchParams(location.search).get("next") || "";
+    return /^(pack\.html|admin\.html|test\.html\?id=[a-z0-9-]+)$/.test(n) ? n : "";
+  }
 
   function say(text, ok) {
     const m = $("acct-msg");
@@ -151,7 +163,7 @@ async function start() {
         '<p>તમારા ટેસ્ટ અને પ્રગતિ એકાઉન્ટમાં સચવાઈ ગયાં છે. બીજા ફોનમાં આ જ એકાઉન્ટથી લૉગિન કરશો તો નીચેના ટેસ્ટ અને વિશ્લેષણ ત્યાં પણ દેખાશે.</p>' +
         '<div class="btns"><a class="btn teal" href="mock-tests.html">મોક ટેસ્ટ</a><button class="btn line" id="acct-out" type="button">લૉગઆઉટ</button></div>' +
         '<p id="acct-msg" class="acct-msg" role="status"></p></div>' +
-        '<div class="box acct-danger"><h3>એકાઉન્ટ ડિલીટ કરો</h3><p>તમારું એકાઉન્ટ અને તેમાં સચવાયેલી પ્રગતિ કાયમ માટે ભૂંસાઈ જશે. આ ફોનમાંનો સ્કોર અહીં જ રહેશે.</p>' +
+        '<div class="box acct-danger"><h3>એકાઉન્ટ ડિલીટ કરો</h3><p>તમારું એકાઉન્ટ અને તેમાં સચવાયેલી પ્રગતિ કાયમ માટે ભૂંસાઈ જશે. આ ફોનમાંનો સ્કોર અહીં જ રહેશે. ખરીદેલા પેક આ એકાઉન્ટ સાથે જોડાયેલા છે, એટલે ડિલીટ કર્યા પછી તે ખૂલશે નહીં.</p>' +
         '<button class="btn danger" id="acct-del" type="button">એકાઉન્ટ ડિલીટ કરો</button></div>';
       $("acct-out").onclick = () => A.signOut(auth);
       const del = $("acct-del");

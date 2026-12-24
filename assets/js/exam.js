@@ -46,11 +46,72 @@
   if (canon) canon.href = "https://safalsetu.co.in/test.html?id=" + ID;
   var MOCK, Q = [], SECS = [], state = null, draft = null, tick = null;
 
-  var s = document.createElement("script");
-  s.src = "data/" + ID + ".js";
-  s.onload = function () { MOCK = window.MOCKS && window.MOCKS[ID]; MOCK ? init() : fail(); };
-  s.onerror = fail;
-  document.head.appendChild(s);
+  function addScript(src, module) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = src; if (module) s.type = "module";
+      s.onload = resolve; s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+  // Free mocks come from data/<id>.js. A mock with a pack (catalog.js) lives in Firestore
+  // paid/<pack>/mocks/<id>, which only accounts that bought the pack can read (tools/firestore.rules).
+  addScript("assets/js/catalog.js").catch(function () {}).then(function () {
+    var entry = (window.CATALOG || []).filter(function (m) { return m.id === ID; })[0];
+    if (entry && entry.pack) return loadPaid(entry);
+    return addScript("data/" + ID + ".js").then(function () {
+      MOCK = window.MOCKS && window.MOCKS[ID]; MOCK ? init() : fail();
+    }, fail);
+  });
+
+  function loadPaid(entry) {
+    var nr = document.createElement("meta"); nr.name = "robots"; nr.content = "noindex";
+    document.head.appendChild(nr);
+    paywall(entry, "wait");
+    return addScript("assets/js/firebase-config.js").then(function () {
+      if (!window.SS_FIREBASE) throw new Error("no accounts");
+      return new Promise(function (resolve) {
+        window.addEventListener("ss-auth", function (e) { resolve(e.detail || null); }, { once: true });
+        addScript("assets/js/auth.js", true);
+      });
+    }).then(function (user) {
+      if (!user) return paywall(entry, "login");
+      var S = window.SSAuth;
+      return S.F.getDoc(S.F.doc(S.db, "paid", entry.pack, "mocks", ID)).then(function (snap) {
+        if (!snap.exists()) return paywall(entry, "missing");
+        MOCK = JSON.parse(snap.data().data);
+        window.MOCKS = window.MOCKS || {}; window.MOCKS[ID] = MOCK;
+        $("paywall-wrap").remove();
+        init();
+      }, function (e) {
+        paywall(entry, e && e.code === "permission-denied" ? "buy" : "error");
+      });
+    }).catch(function (e) { console.warn("paid", e); paywall(entry, "error"); });
+  }
+
+  function paywall(entry, why) {
+    var pack = (window.PACKS || {})[entry.pack] || { title: "પેક", price: "" };
+    var next = encodeURIComponent("test.html?id=" + ID);
+    var body = {
+      wait: "<p>ટેસ્ટ ખોલી રહ્યા છીએ…</p>",
+      login: "<p>આ ટેસ્ટ <b>" + esc(pack.title) + "</b> માં છે. ખરીદ્યું હોય તો લૉગિન કરો.</p>" +
+        '<div class="btns"><a class="btn primary" href="account.html?next=' + next + '">લૉગિન કરો</a><a class="btn ghost" href="pack.html">પેક જુઓ (₹' + esc(pack.price) + ")</a></div>",
+      buy: "<p>આ ટેસ્ટ <b>" + esc(pack.title) + "</b> માં છે. પેક ખરીદ્યા પછી અહીં સીધો ખૂલશે.</p>" +
+        '<div class="btns"><a class="btn primary" href="pack.html">₹' + esc(pack.price) + ' માં પેક જુઓ</a><a class="btn ghost" href="test.html?id=cce-01">ફ્રી ટેસ્ટ 1 આપો</a></div>',
+      missing: "<p>આ ટેસ્ટ હજી ઉમેરાઈ રહ્યો છે. થોડા સમય પછી ફરી ખોલો.</p><div class=\"btns\"><a class=\"btn primary\" href=\"account.html\">મારી ખરીદી</a></div>",
+      error: "<p>ટેસ્ટ લોડ ન થયો. ઇન્ટરનેટ તપાસીને પેજ ફરી ખોલો.</p><div class=\"btns\"><a class=\"btn primary\" href=\"\" onclick=\"location.reload();return false\">ફરી પ્રયાસ કરો</a></div>"
+    }[why];
+    var box = $("paywall");
+    if (!box) {
+      var wrap = document.createElement("div"); wrap.id = "paywall-wrap";
+      wrap.innerHTML = '<header class="brandbar"><div class="wrap"><a class="brand" href="./"><img src="assets/img/favicon.svg" alt=""><span><b>સફળ સેતુ</b><small>ઓનલાઇન મોક ટેસ્ટ</small></span></a></div></header>';
+      box = document.createElement("div"); box.id = "paywall"; box.className = "page";
+      wrap.appendChild(box);
+      document.body.insertBefore(wrap, document.body.firstChild);
+    }
+    box.setAttribute("data-why", why);
+    box.innerHTML = '<div class="panel"><span class="pill soft">' + esc(pack.title) + '</span><h2 style="margin-top:10px">' + esc(entry.title) + "</h2>" + body + "</div>";
+  }
 
   function fail() {
     var nr = document.createElement("meta"); nr.name = "robots"; nr.content = "noindex";

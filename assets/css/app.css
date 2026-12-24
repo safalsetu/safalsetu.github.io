@@ -224,3 +224,7 @@ table.sum tfoot td{font-weight:700;background:#FAFBFB}
 .follow-btns{display:flex;gap:10px;flex-wrap:wrap}
 .follow .btn.ghost{background:transparent;color:#fff;border-color:#fff}
 @media (max-width:600px){.follow-btns,.follow-btns .btn{width:100%}}
+
+/* paid mock gate (exam.js paywall) */
+#paywall .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+#paywall p{line-height:1.7}

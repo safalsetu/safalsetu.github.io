@@ -1,4 +1,5 @@
-// List of mock tests shown on the home page. Add a new entry after building site/data/<id>.js
+// List of mock tests shown on the site. Free mocks: build site/data/<id>.js.
+// Paid mocks (pack: "<packId>"): build with build_mock.py --paid and upload on admin.html; never in site/data.
 window.CATALOG = [
   {
     id: "cce-01",
@@ -6,6 +7,18 @@ window.CATALOG = [
     desc: "GSSSB CCE પ્રાથમિક પરીક્ષાના વાસ્તવિક પ્રશ્નપત્ર પર આધારિત પૂર્ણ મોક ટેસ્ટ, દરેક પ્રશ્નની ગુજરાતી સમજૂતી સાથે.",
     questions: 150, minutes: 120, live: true
   },
-  { id: "cce-02", title: "CCE મોક ટેસ્ટ 2", desc: "નવો પૂર્ણ મોક ટેસ્ટ, સમજૂતી સાથે.", questions: 150, minutes: 120, live: false },
-  { id: "cce-03", title: "CCE મોક ટેસ્ટ 3", desc: "નવો પૂર્ણ મોક ટેસ્ટ, સમજૂતી સાથે.", questions: 150, minutes: 120, live: false }
+  { id: "cce-02", title: "CCE મોક ટેસ્ટ 2", desc: "GSSSB CCE ના બીજા સત્તાવાર પ્રશ્નપત્ર પરથી પૂર્ણ મોક ટેસ્ટ, દરેક પ્રશ્નની ગુજરાતી સમજૂતી સાથે.", questions: 150, minutes: 120, live: true, pack: "cce5" },
+  { id: "cce-03", title: "CCE મોક ટેસ્ટ 3", desc: "નવો પૂર્ણ મોક ટેસ્ટ, સમજૂતી સાથે.", questions: 150, minutes: 120, live: false, pack: "cce5" }
 ];
+
+// Paid packs. The price shown here is for display only: the payment Worker (tools/pay-worker/worker.js
+// PACKS) decides what is charged, and test_site.py checks that the two agree.
+window.PACKS = {
+  cce5: {
+    title: "CCE મોક ટેસ્ટ પેક",
+    price: 99,
+    mocks: 5,
+    sale: false, // true once enough mocks of the pack are ready to sell
+    desc: "GSSSB CCE પ્રાથમિક પરીક્ષાના 5 પૂર્ણ મોક ટેસ્ટ: દરેકમાં 150 પ્રશ્નો, 120 મિનિટ, −0.25 નેગેટિવ માર્કિંગ, પરિણામ પછી દરેક પ્રશ્નની ગુજરાતી સમજૂતી અને વિભાગવાર વિશ્લેષણ."
+  }
+};

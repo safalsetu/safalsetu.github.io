@@ -25,7 +25,7 @@
 
   // ---- question of the day ----
   var el = document.getElementById("daily");
-  var live = (window.CATALOG || []).filter(function (m) { return m.live; });
+  var live = (window.CATALOG || []).filter(function (m) { return m.live && !m.pack; });
   var mockId = live.length ? live[0].id : "cce-01";
   SS.loadMock(mockId).then(function (mock) {
     var all = SS.flatten(mock), N = all.length;
