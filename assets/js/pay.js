@@ -85,7 +85,7 @@
 
   function buy(pack, say) {
     return whenAuth().then(function (user) {
-      if (!user) { location.href = "account.html?next=pack.html"; return; }
+      if (!user) { location.href = "account.html?next=" + encodeURIComponent((PACKS[pack] || {}).page || "pack.html"); return; }
       say("ચુકવણી ખોલી રહ્યા છીએ…", "wait");
       var order;
       return api("/order", user, { pack: pack }).then(function (o) { order = o; return checkoutJs(); }).then(function () {
@@ -145,7 +145,7 @@
         body = '<button class="btn gold" type="button" disabled>ટૂંક સમયમાં ખરીદી શરૂ થશે</button>' +
           '<p class="muted">ત્યાં સુધી ફ્રી મોક ટેસ્ટ 1 આપો. ખરીદી શરૂ થશે ત્યારે Instagram @safalsetu પર જણાવીશું.</p>';
       } else if (!user) {
-        body = '<a class="btn gold" href="account.html?next=pack.html">લૉગિન કરીને ₹' + esc(p.price) + " માં ખરીદો</a>" +
+        body = '<a class="btn gold" href="account.html?next=' + encodeURIComponent(p.page || "pack.html") + '">લૉગિન કરીને ₹' + esc(p.price) + " માં ખરીદો</a>" +
           '<p class="muted">પેક તમારા એકાઉન્ટ સાથે જોડાય છે, એટલે કોઈ પણ ફોનમાં લૉગિન કરીને ટેસ્ટ આપી શકશો.</p>';
       } else {
         body = '<button class="btn gold" type="button" id="buy-btn">₹' + esc(p.price) + " ચૂકવો (UPI / કાર્ડ / નેટ બેંકિંગ)</button>" +
@@ -208,7 +208,7 @@
       }).join("");
       root.hidden = false; if (band) band.hidden = false;
       root.innerHTML = '<div class="box"><h3>મારી ખરીદી</h3>' +
-        (cards || '<p class="muted">હજી કોઈ પેક ખરીદ્યું નથી.</p><a class="btn gold sm" href="pack.html">CCE મોક ટેસ્ટ પેક જુઓ</a>') +
+        (cards || '<p class="muted">હજી કોઈ પેક ખરીદ્યું નથી.</p>' + Object.keys(PACKS).filter(function (k) { return PACKS[k].sale; }).map(function (k) { return '<a class="btn gold sm" href="' + esc(PACKS[k].page || "pack.html") + '">' + esc(PACKS[k].title) + " જુઓ</a>"; }).join(" ")) +
         (rows ? '<div class="scroll"><table class="table"><thead><tr><th>તારીખ</th><th>પેક</th><th class="n">રકમ</th><th>સ્થિતિ</th></tr></thead><tbody>' + rows + "</tbody></table></div>" : "") +
         '<p class="src">સપોર્ટ માટે તમારો ID: <code>' + esc(user.uid) + "</code></p></div>";
     });

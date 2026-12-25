@@ -116,6 +116,7 @@ body.exam{background:#fff}
 .opt{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;background:#fff}
 .opt:hover{border-color:var(--teal)}
 .opt.sel{border-color:var(--teal);background:var(--teal-l)}
+.opt.opt-e{border-style:dashed;background:#fafafa}.opt.opt-e .ot{color:var(--muted,#555);font-style:italic}.opt.opt-e.sel{background:var(--teal-l)}
 .opt input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--teal);flex:none}
 .opt .lbl{font-weight:700;color:var(--teal-d);flex:none;min-width:24px}
 .opt .ot{flex:1;min-width:0}

@@ -155,9 +155,10 @@
 <script>
 (function () {
   var el = document.getElementById("pack-list"), esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
-  var mocks = (window.CATALOG || []).filter(function (m) { return m.pack === "cce5"; }), n = (window.PACKS.cce5 || {}).mocks || 5;
+  var id = document.getElementById("pack-buy").getAttribute("data-pack"), P = window.PACKS[id] || {};
+  var mocks = (window.CATALOG || []).filter(function (m) { return m.pack === id; }), n = P.mocks || mocks.length;
   var rows = mocks.map(function (m) { return "<li><b>" + esc(m.title) + "</b><span class=\"tag" + (m.live ? " live\">તૈયાર" : "\">ટૂંક સમયમાં") + "</span></li>"; });
-  for (var i = mocks.length; i < n; i++) rows.push("<li><b>CCE મોક ટેસ્ટ " + (i + 2) + "</b><span class=\"tag\">ટૂંક સમયમાં</span></li>");
+  for (var i = mocks.length; i < n; i++) rows.push("<li><b>" + esc(P.soonName || "મોક ટેસ્ટ") + " " + (i + 2) + "</b><span class=\"tag\">ટૂંક સમયમાં</span></li>");
   el.innerHTML = rows.join("");
 })();
 </script>

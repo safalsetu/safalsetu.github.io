@@ -152,11 +152,11 @@
         shown[m.pack] = true;
         const p = PACKS[m.pack], tests = window.CATALOG.filter(x => x.pack === m.pack);
         return `<article class="card packone">
-      <div class="tags"><span class="tag pack">₹${esc(p.price)} • ${tests.length} ટેસ્ટ</span><span class="tag">GSSSB CCE</span></div>
+      <div class="tags"><span class="tag pack">₹${esc(p.price)} • ${tests.length} ટેસ્ટ</span><span class="tag">${esc(tests[0].exam || "GSSSB CCE")}</span></div>
       <h3>${esc(p.title)}</h3>
       <p>${esc(p.desc)}</p>
       <ul class="pack-list">${tests.map(x => `<li><b>${esc(x.title)}</b><span class="tag">${x.questions} પ્રશ્નો</span></li>`).join("")}</ul>
-      <div class="btns"><a class="btn gold" href="pack.html">₹${esc(p.price)} નું પેક જુઓ →</a></div>
+      <div class="btns"><a class="btn gold" href="${esc(p.page || "pack.html")}">₹${esc(p.price)} નું પેક જુઓ →</a></div>
     </article>`;
       }
       const h = hist[m.id] || [], last = h[h.length - 1];
@@ -168,7 +168,7 @@
       const btn = !m.live ? '<button class="btn line" type="button" disabled>ટૂંક સમયમાં</button>'
         : `<a class="btn ${last ? "line" : "teal"}" href="test.html?id=${encodeURIComponent(m.id)}">${last ? "ફરી ટેસ્ટ આપો" : "ટેસ્ટ શરૂ કરો"} →</a>`;
       return `<article class="card${m.live ? "" : " soon"}">
-      <div class="tags">${tag}<span class="tag">GSSSB CCE</span></div>
+      <div class="tags">${tag}<span class="tag">${esc(m.exam || "GSSSB CCE")}</span></div>
       <h3>${esc(m.title)}</h3>
       <div class="tags"><span class="tag">${m.questions} પ્રશ્નો</span><span class="tag">${m.minutes} મિનિટ</span><span class="tag">−0.25 નેગેટિવ</span></div>
       <p>${esc(m.desc)}</p>

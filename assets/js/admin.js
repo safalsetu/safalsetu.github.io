@@ -43,11 +43,16 @@
   function refresh() {
     root.innerHTML = '<div class="box"><p>લોડ થાય છે…</p></div>';
     var q = F.query(F.collection(S.db, "orders"), F.orderBy("createdAt", "desc"), F.limit(1000));
-    return Promise.all([F.getDocs(q), F.getDocs(F.collection(S.db, "paid", "cce5", "mocks")).catch(function () { return null; })]).then(function (r) {
+    var packIds = Object.keys(PACKS);
+    return Promise.all([F.getDocs(q)].concat(packIds.map(function (k) {
+      return F.getDocs(F.collection(S.db, "paid", k, "mocks")).catch(function () { return null; });
+    }))).then(function (r) {
       orders = [];
       r[0].forEach(function (d) { var o = d.data(); o.id = d.id; orders.push(o); });
       var uploaded = [];
-      if (r[1]) r[1].forEach(function (d) { var x = d.data(); uploaded.push({ id: d.id, title: x.title, n: x.questions, at: x.updatedAt }); });
+      r.slice(1).forEach(function (snap) {
+        if (snap) snap.forEach(function (d) { var x = d.data(); uploaded.push({ id: d.id, title: x.title, n: x.questions, at: x.updatedAt }); });
+      });
       render(uploaded);
     });
   }
