@@ -23,9 +23,9 @@
 <link rel="icon" href="assets/img/favicon-96.png" sizes="96x96" type="image/png">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhai+2:wght@600;700;800&family=Hind+Vadodara:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/hind-vadodara-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/baloo-bhai-2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/fonts.css">
 <link rel="stylesheet" href="assets/css/site.css">
 <!-- /layout:head -->
 <script type="application/ld+json">
@@ -42,7 +42,7 @@
   <a class="brand" href="./" aria-label="સફળ સેતુ: હોમ"><img src="assets/img/favicon.svg" alt="" width="42" height="42"><span><b>સફળ સેતુ</b><small>સપનાથી સિલેક્શન સુધી</small></span></a>
   <nav class="nav" aria-label="મુખ્ય મેનુ"><a href="./" aria-current="page">હોમ</a><a href="mock-tests.html">મોક ટેસ્ટ</a><a href="practice.html">પ્રેક્ટિસ</a><a href="exams.html">પરીક્ષા માહિતી</a><a href="about.html">અમારા વિશે</a></nav>
   <a class="btn line sm acct-link" id="acct-link" href="account.html" hidden>લૉગિન</a>
-  <a class="btn gold sm cta" href="test.html?id=cce-01">ફ્રી ટેસ્ટ આપો</a>
+  <a class="btn gold sm cta" href="mock-tests.html">ફ્રી મોક ટેસ્ટ</a>
 </div></header>
 <!-- /layout:header -->
 
@@ -50,15 +50,15 @@
 <section class="hero">
   <div class="wrap">
     <div>
-      <span class="kicker">GSSSB CCE • LRD • PSI • તલાટી</span>
+      <span class="kicker">GSSSB CCE • તલાટી • LRD • PSI</span>
       <h1>પરીક્ષા પહેલાં જ <em>પરીક્ષાનો અનુભવ</em></h1>
       <p class="lead">સાચી CBRT જેવી સ્ક્રીન, એ જ ટાઇમર અને એ જ નેગેટિવ માર્કિંગ સાથે ફ્રી મોક ટેસ્ટ આપો. ટેસ્ટ પછી દરેક પ્રશ્નની ગુજરાતી સમજૂતી અને તમારા નબળા ટૉપિક તરત જુઓ.</p>
       <div class="btns">
-        <a class="btn gold" href="test.html?id=cce-01">મોક ટેસ્ટ શરૂ કરો →</a>
+        <a class="btn gold" href="#exams">ફ્રી મોક ટેસ્ટ આપો ↓</a>
         <a class="btn light" href="practice.html">10 પ્રશ્નની ઝડપી પ્રેક્ટિસ</a>
       </div>
       <ul class="trust">
-        <li>મોક ટેસ્ટ 1 ફ્રી</li><li>લૉગિન વગર</li><li>મોબાઇલ પર ચાલે</li><li>ગુજરાતી + English</li>
+        <li>દરેક પરીક્ષાનો મોક 1 ફ્રી</li><li>લૉગિન વગર</li><li>મોબાઇલ પર ચાલે</li><li>ગુજરાતી + English</li>
       </ul>
     </div>
     <div class="screen" aria-hidden="true">
@@ -80,9 +80,49 @@
   </div>
 </section>
 
-<section class="band white" id="today">
-  <div class="wrap grid two">
-    <div>
+<section class="band white" id="exams">
+  <div class="wrap">
+    <div class="head">
+      <span class="kicker">શરૂઆત અહીંથી</span>
+      <h2>તમારી પરીક્ષા પસંદ કરો</h2>
+      <p class="lead">દરેક પરીક્ષાનો પહેલો પૂર્ણ મોક ટેસ્ટ ફ્રી છે, લૉગિન વગર. વધુ મોક ટેસ્ટ ₹99 ના પેકમાં.</p>
+    </div>
+    <div class="examgrid">
+      <article class="card exam" data-pack="cce5">
+        <div class="ehead"><span class="abbr">GSSSB</span><span class="tag live">મોક ઉપલબ્ધ</span></div>
+        <h3>CCE વર્ગ 3</h3>
+        <p class="meta">150 પ્રશ્નો • 120 મિનિટ • ખોટા જવાબે −0.25</p>
+        <div class="ebtns"><a class="btn teal" href="test.html?id=cce-01">ફ્રી મોક 1 →</a><a class="btn line packbtn" href="pack.html">₹99 પેક • 5 મોક</a></div>
+        <a class="more" href="gsssb-cce-syllabus.html">સિલેબસ અને પેટર્ન →</a>
+      </article>
+      <article class="card exam" data-pack="gpssb">
+        <div class="ehead"><span class="abbr">GPSSB</span><span class="tag live">મોક ઉપલબ્ધ</span></div>
+        <h3>તલાટી / જુનિયર ક્લાર્ક</h3>
+        <p class="meta">150 પ્રશ્નો • 120 મિનિટ • નવી પદ્ધતિ</p>
+        <div class="ebtns"><a class="btn teal" href="test.html?id=gpssb-01">ફ્રી મોક 1 →</a><a class="btn line packbtn" href="talati-pack.html">₹99 પેક • 9 મોક</a></div>
+        <a class="more" href="talati-exam-pattern.html">પરીક્ષા પેટર્ન →</a>
+      </article>
+      <article class="card exam" data-pack="lrd">
+        <div class="ehead"><span class="abbr">GPRB</span><span class="tag live">મોક ઉપલબ્ધ</span></div>
+        <h3>LRD લોકરક્ષક</h3>
+        <p class="meta">200 પ્રશ્નો • 180 મિનિટ • વિકલ્પ E</p>
+        <div class="ebtns"><a class="btn teal" href="test.html?id=lrd-01">ફ્રી મોક 1 →</a><a class="btn line packbtn" href="lrd-pack.html">₹99 પેક • 9 મોક</a></div>
+        <a class="more" href="lrd-exam-pattern.html">પરીક્ષા પેટર્ન →</a>
+      </article>
+      <article class="card exam">
+        <div class="ehead"><span class="abbr">GPRB</span><span class="tag">માહિતી</span></div>
+        <h3>PSI</h3>
+        <p class="meta">મુખ્ય પરીક્ષા 300 ગુણ • MCQ + વર્ણનાત્મક</p>
+        <div class="ebtns"><a class="btn line" href="psi-exam-pattern.html">પરીક્ષા પેટર્ન →</a><a class="btn line" href="practice.html">ઝડપી પ્રેક્ટિસ</a></div>
+        <a class="more" href="exams.html#gpsc">GPSC અને બધી પરીક્ષાની માહિતી →</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="today">
+  <div class="wrap grid two today">
+    <div class="today-side">
       <span class="kicker">આજનો પ્રશ્ન</span>
       <h2>રોજ એક પ્રશ્ન, સાચી પરીક્ષામાંથી</h2>
       <p class="lead">GSSSB CCE ના વાસ્તવિક પ્રશ્નપત્રમાંથી રોજ નવો પ્રશ્ન. જવાબ પસંદ કરો અને તરત સમજૂતી વાંચો.</p>
@@ -101,57 +141,17 @@
   </div>
 </section>
 
-<section class="band" id="pack">
-  <div class="wrap"><div class="promo" id="home-pack">
-    <div>
-      <span class="kicker">CCE મોક ટેસ્ટ પેક</span>
-      <h2>5 પેપર, પરીક્ષા પહેલાંનો 10 કલાકનો અભ્યાસ</h2>
-      <ul class="ticks">
-        <li>GSSSB CCE ના 5 સત્તાવાર પ્રશ્નપત્ર પરથી પૂર્ણ મોક ટેસ્ટ</li>
-        <li>દરેક પ્રશ્નની ગુજરાતી સમજૂતી</li>
-        <li>વિભાગવાર સ્કોર, નબળા ટૉપિક અને દરેક પ્રશ્ન પર લાગેલો સમય</li>
-      </ul>
-    </div>
-    <div class="side">
-      <div class="price"><b>₹99</b><span>એક વખતની ચુકવણી • 5 મોક ટેસ્ટ</span></div>
-      <a class="btn gold" href="pack.html" id="home-pack-go">પેક જુઓ →</a>
-      <a class="btn line" href="test.html?id=cce-01">પહેલાં ફ્રી ટેસ્ટ આપો</a>
-    </div>
-  </div></div>
-</section>
-
-<section class="band white" id="boards">
+<section class="band white" id="packs">
   <div class="wrap">
     <div class="head">
-      <span class="kicker">તમારી પરીક્ષા</span>
-      <h2>ચાર ભરતી બોર્ડ, એક જ જગ્યાએ</h2>
-      <p class="lead">પરીક્ષાનું માળખું, ગુણભાર અને તૈયારીની વ્યૂહરચના. માહિતી સત્તાવાર જાહેરાત અને પ્રશ્નપત્ર પરથી.</p>
+      <span class="kicker">મોક ટેસ્ટ પેક</span>
+      <h2>પરીક્ષા પહેલાં પૂરતો અભ્યાસ, ફક્ત ₹99 માં</h2>
+      <p class="lead">એક વખતની ચુકવણી. દરેક ટેસ્ટ સાચી પરીક્ષા જેવો, પરિણામ પછી દરેક પ્રશ્નની ગુજરાતી સમજૂતી અને વિભાગવાર વિશ્લેષણ.</p>
     </div>
-    <div class="grid">
-      <a class="card board" href="exams.html#gsssb">
-        <span class="abbr">GSSSB</span><span class="big">CCE વર્ગ 3</span>
-        <p>150 પ્રશ્નો • 120 મિનિટ • ખોટા જવાબે −0.25</p>
-        <div class="tags"><span class="tag live">મોક ટેસ્ટ ઉપલબ્ધ</span></div>
-        <span class="more">માળખું અને વ્યૂહરચના →</span>
-      </a>
-      <a class="card board" href="exams.html#gprb">
-        <span class="abbr">GPRB</span><span class="big">લોકરક્ષક અને PSI</span>
-        <p>LRD: 200 પ્રશ્નો • 3 કલાક • વિકલ્પ E</p>
-        <div class="tags"><span class="tag gold">માહિતી</span></div>
-        <span class="more">માળખું અને વ્યૂહરચના →</span>
-      </a>
-      <a class="card board" href="exams.html#gpssb">
-        <span class="abbr">GPSSB</span><span class="big">પંચાયત વર્ગ 3</span>
-        <p>તલાટી, જુનિયર ક્લાર્ક અને ટેકનિકલ સંવર્ગ</p>
-        <div class="tags"><span class="tag">નવી જાહેરાતની રાહ</span></div>
-        <span class="more">હાલની માહિતી →</span>
-      </a>
-      <a class="card board" href="exams.html#gpsc">
-        <span class="abbr">GPSC</span><span class="big">વર્ગ 1-2</span>
-        <p>પ્રાથમિક • મુખ્ય • ઇન્ટરવ્યૂ</p>
-        <div class="tags"><span class="tag">નવી જાહેરાતની રાહ</span></div>
-        <span class="more">હાલની માહિતી →</span>
-      </a>
+    <div class="packgrid" id="home-packs">
+      <a class="card packmini" href="pack.html" data-pack="cce5"><span class="tag">GSSSB CCE</span><b>CCE મોક ટેસ્ટ પેક</b><span class="pm">5 પૂર્ણ મોક • 150 પ્રશ્નો દરેક</span><span class="price">₹99</span><span class="go">પેક જુઓ →</span></a>
+      <a class="card packmini" href="talati-pack.html" data-pack="gpssb"><span class="tag">GPSSB</span><b>તલાટી / જુનિયર ક્લાર્ક પેક</b><span class="pm">9 પૂર્ણ મોક • 150 પ્રશ્નો દરેક</span><span class="price">₹99</span><span class="go">પેક જુઓ →</span></a>
+      <a class="card packmini" href="lrd-pack.html" data-pack="lrd"><span class="tag">GPRB</span><b>LRD લોકરક્ષક પેક</b><span class="pm">9 પૂર્ણ મોક • 200 પ્રશ્નો દરેક</span><span class="price">₹99</span><span class="go">પેક જુઓ →</span></a>
     </div>
   </div>
 </section>
@@ -175,8 +175,8 @@
   <div class="wrap">
     <div class="head"><span class="kicker">પ્રશ્નો</span><h2>વારંવાર પુછાતા પ્રશ્નો</h2></div>
     <div class="faq">
-      <details><summary>શું મોક ટેસ્ટ ખરેખર ફ્રી છે?</summary><p>મોક ટેસ્ટ 1, રોજનો પ્રશ્ન અને પ્રેક્ટિસ સંપૂર્ણ ફ્રી છે. તેના માટે લૉગિન, ફોન નંબર કે ચુકવણીની જરૂર નથી. વધારાના 5 પૂર્ણ મોક ટેસ્ટ ₹99 ના <a href="pack.html">CCE મોક ટેસ્ટ પેક</a>માં છે, જેના માટે લૉગિન જરૂરી છે.</p></details>
-      <details><summary>પ્રશ્નો ક્યાંથી લીધા છે?</summary><p>CCE મોક ટેસ્ટ 1 GSSSB સંયુક્ત સ્પર્ધાત્મક પરીક્ષા (જાહેરાત ક્ર. 378/2025-26) ના પ્રાથમિક પરીક્ષાના પ્રશ્નપત્ર અને સત્તાવાર આન્સર કી પર આધારિત છે. સમજૂતી સફળ સેતુ ટીમે તૈયાર કરી છે.</p></details>
+      <details><summary>શું મોક ટેસ્ટ ખરેખર ફ્રી છે?</summary><p>મોક ટેસ્ટ 1, રોજનો પ્રશ્ન અને પ્રેક્ટિસ સંપૂર્ણ ફ્રી છે. તેના માટે લૉગિન, ફોન નંબર કે ચુકવણીની જરૂર નથી. દરેક પરીક્ષાનો મોક ટેસ્ટ 1 પણ ફ્રી છે. વધારાના પૂર્ણ મોક ટેસ્ટ ₹99 ના પેકમાં છે: <a href="pack.html">CCE (5 મોક)</a>, <a href="talati-pack.html">તલાટી / જુનિયર ક્લાર્ક (9 મોક)</a> અને <a href="lrd-pack.html">LRD લોકરક્ષક (9 મોક)</a>. પેક માટે લૉગિન જરૂરી છે.</p></details>
+      <details><summary>પ્રશ્નો ક્યાંથી લીધા છે?</summary><p>દરેક મોક ટેસ્ટ જે-તે પરીક્ષાના જૂના સત્તાવાર પ્રશ્નપત્રો અને સત્તાવાર આન્સર કી પર આધારિત છે. ઉદાહરણ તરીકે, CCE મોક ટેસ્ટ 1 GSSSB સંયુક્ત સ્પર્ધાત્મક પરીક્ષા (જાહેરાત ક્ર. 378/2025-26) ના પ્રાથમિક પરીક્ષાના પ્રશ્નપત્ર અને સત્તાવાર આન્સર કી પર આધારિત છે. સમજૂતી સફળ સેતુ ટીમે તૈયાર કરી છે.</p></details>
       <details><summary>મોબાઇલ પર ટેસ્ટ આપી શકાય?</summary><p>હા. ટેસ્ટ મોબાઇલ, ટેબ્લેટ અને કમ્પ્યુટર પર ચાલે છે. વચ્ચે ઇન્ટરનેટ જાય કે પેજ બંધ થાય તો ફરી ખોલતાં અધૂરો ટેસ્ટ ત્યાંથી જ ચાલુ થાય છે.</p></details>
       <details><summary>નેગેટિવ માર્કિંગ કેવી રીતે ગણાય છે?</summary><p>સાચા જવાબના +1 ગુણ, દરેક ખોટા જવાબે 0.25 ગુણ કપાય અને છોડેલા પ્રશ્નના 0 ગુણ. પરિણામમાં કેટલા ગુણ નેગેટિવથી ગયા તે પણ બતાવીએ છીએ.</p></details>
       <details><summary>મારું પરિણામ ક્યાં સચવાય છે?</summary><p>લૉગિન વગર: ફક્ત તમારા જ ફોન કે બ્રાઉઝરમાં, અમે તે અમારી પાસે મોકલતા નથી. <a href="account.html">લૉગિન</a> કરો તો તમારા ટેસ્ટ અને વિશ્લેષણ તમારા એકાઉન્ટમાં સચવાય છે અને દરેક ફોનમાં દેખાય છે.</p></details>
@@ -197,7 +197,7 @@
 </main>
 
 <!-- layout:footer -->
-<nav class="tabbar" aria-label="મોબાઇલ મેનુ"><a href="./" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>હોમ</a><a href="mock-tests.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>મોક ટેસ્ટ</a><a href="practice.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7"/><path d="M12 17h.01"/></svg>પ્રેક્ટિસ</a><a href="exams.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg>પરીક્ષા</a></nav>
+<nav class="tabbar" aria-label="મોબાઇલ મેનુ"><a href="./" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>હોમ</a><a href="mock-tests.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>મોક ટેસ્ટ</a><a href="practice.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7"/><path d="M12 17h.01"/></svg>પ્રેક્ટિસ</a><a href="account.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>મારી પ્રગતિ</a></nav>
 <footer class="foot">
   <div class="wrap">
     <div class="cols">

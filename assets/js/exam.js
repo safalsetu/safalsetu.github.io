@@ -587,7 +587,7 @@
       '<div><div class="lbl">પ્રયાસ કરેલા</div><div class="s" style="font-size:32px">' + attempted + " <small>/ " + Q.length + "</small></div></div></div>" +
       '<div class="tiles">' +
       '<div class="tile g"><div class="v">' + r.c + '</div><div class="k">સાચા (+' + fmt2(r.c * m.correct) + ")</div></div>" +
-      '<div class="tile r"><div class="v">' + r.w + '</div><div class="k">ખોટા (−' + fmt2(r.neg) + ")</div></div>" +
+      '<div class="tile r"><div class="v">' + r.w + '</div><div class="k">ખોટા (−' + fmt2(r.w * Math.abs(m.wrong)) + ")</div></div>" +
       '<div class="tile"><div class="v">' + r.s + '</div><div class="k">' + (m.optionE ? "ખાલી" : "છોડેલા") + " (" + sgn(r.s * m.blank).replace(/^$/, "0") + ")</div></div>" +
       (m.optionE ? '<div class="tile"><div class="v">' + r.e + '</div><div class="k">E પસંદ કર્યો (0)</div></div>' : "") +
       '<div class="tile y"><div class="v">' + fmt2(r.neg) + '</div><div class="k">નેગેટિવથી કપાયેલા ગુણ</div></div>' +

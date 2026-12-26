@@ -23,6 +23,8 @@ h1,h2,h3{font-family:var(--ff-h);line-height:1.25;margin:0 0 .4em}
 .brand b{font-family:var(--ff-h);font-size:22px;font-weight:700;letter-spacing:.2px}
 .brand small{display:block;font-size:13px;opacity:.85;margin-top:-4px}
 .brandbar .sp{flex:1}
+.brandbar .backlink{margin-left:auto;color:#E3F1EE;text-decoration:none;font-weight:600;font-size:14.5px;padding:10px 4px;min-height:44px;display:flex;align-items:center;white-space:nowrap}
+.brandbar .backlink:hover{color:#fff;text-decoration:underline}
 .pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600}
 .pill.gold{background:var(--gold);color:var(--ink)}
 .pill.soft{background:var(--teal-l);color:var(--teal-d)}

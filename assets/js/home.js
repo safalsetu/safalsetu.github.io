@@ -23,26 +23,37 @@
     box.classList.remove("hidden");
   }
 
-  // ---- pack promo: buyers see a way back to their tests instead ----
-  var promo = document.getElementById("home-pack"), pack = (window.PACKS || {}).cce5;
-  if (promo && (!pack || !pack.sale)) promo.closest("section").classList.add("hidden");
-  else if (promo) {
-    promo.querySelector(".price b").textContent = "₹" + pack.price;
-    if ((SS.load("ss_packs") || []).indexOf("cce5") >= 0) {
-      promo.querySelector("h2").textContent = "તમારું પેક ખુલ્લું છે";
-      promo.querySelector(".price").remove();
-      var go = document.getElementById("home-pack-go");
-      go.href = "mock-tests.html"; go.textContent = "મારા ટેસ્ટ જુઓ →";
-      go.nextElementSibling.remove();
-    } else document.getElementById("home-pack-go").onclick = function () { if (window.ssTrack) ssTrack("click-pack-home", "હોમ પરથી પેક ક્લિક"); };
-  }
+  // ---- packs: prices from catalog.js; a pack this browser owns links back to its tests ----
+  var PK = window.PACKS || {}, owned = SS.load("ss_packs") || [];
+  Array.prototype.forEach.call(document.querySelectorAll("[data-pack]"), function (el) {
+    var id = el.getAttribute("data-pack"), p = PK[id];
+    if (!p || !p.sale) { if (el.classList.contains("packmini")) el.classList.add("hidden"); var b0 = el.querySelector(".packbtn"); if (b0) b0.remove(); return; }
+    var mine = owned.indexOf(id) >= 0;
+    var price = el.querySelector(".price"), btn = el.querySelector(".packbtn");
+    if (price) price.textContent = mine ? "ખરીદેલું ✓" : "₹" + p.price;
+    if (btn) btn.textContent = mine ? "મારા પેકના ટેસ્ટ →" : "₹" + p.price + " પેક • " + p.mocks + " મોક";
+    if (mine) {
+      if (btn) btn.href = "mock-tests.html";
+      if (el.classList.contains("packmini")) { el.href = "mock-tests.html"; var go = el.querySelector(".go"); if (go) go.textContent = "મારા ટેસ્ટ જુઓ →"; }
+    } else el.addEventListener("click", function (e) {
+      if (window.ssTrack && e.target.closest("a[href$='pack.html']")) ssTrack("click-pack-home-" + id, "હોમ પરથી પેક ક્લિક: " + id);
+    });
+  });
 
   // ---- question of the day ----
   var el = document.getElementById("daily");
   var live = (window.CATALOG || []).filter(function (m) { return m.live && !m.pack; });
   var mockId = live.length ? live[0].id : "cce-01";
   SS.loadMock(mockId).then(function (mock) {
-    var all = SS.flatten(mock), N = all.length;
+    // Home shows only short questions without figures, so the card stays about one screen tall on a phone
+    var every = SS.flatten(mock);
+    var all = every.filter(function (it) {
+      var v = it.q.gu || it.q.en, len = (v.t || "").length;
+      (v.o || []).forEach(function (o) { len += (o.t || "").length; });
+      return len <= 260 && !(v.i && v.i.length) && !(v.o || []).some(function (o) { return o.i && o.i.length; });
+    });
+    if (all.length < 30) all = every;
+    var N = all.length;
     var now = new Date();
     var day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
     // Step through the paper with a stride coprime to N, so every question comes once before any repeats

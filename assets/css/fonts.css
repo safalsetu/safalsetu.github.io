@@ -1,0 +1,5 @@
+/* Brand fonts, self-hosted (subset: Latin + Gujarati). Licence: assets/fonts/OFL.txt */
+@font-face{font-family:"Baloo Bhai 2";src:url(../fonts/baloo-bhai-2.woff2) format("woff2");font-weight:600 800;font-style:normal;font-display:swap}
+@font-face{font-family:"Hind Vadodara";src:url(../fonts/hind-vadodara-regular.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Hind Vadodara";src:url(../fonts/hind-vadodara-semibold.woff2) format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Hind Vadodara";src:url(../fonts/hind-vadodara-bold.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}

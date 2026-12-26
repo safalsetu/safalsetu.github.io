@@ -389,3 +389,41 @@ a.chip{text-decoration:none}
   body.has-buybar{padding-bottom:calc(136px + env(safe-area-inset-bottom))}
 }
 .foot a[href^="mailto:"]{overflow-wrap:anywhere}
+
+/* ---- Home 2026-12-26: exam picker, pack row, daily question layout ---- */
+.examgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:1060px){.examgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.examgrid{grid-template-columns:1fr;gap:12px}}
+.card.exam{gap:8px;padding:20px}
+.card.exam .ehead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card.exam .abbr{font-family:var(--ff-h);font-weight:800;font-size:15px;letter-spacing:.4px;color:var(--teal);background:var(--teal-l);border-radius:8px;padding:3px 9px}
+.card.exam h3{font-size:23px;margin:4px 0 0}
+.card.exam .meta{font-size:15px;margin:0 0 6px}
+.card.exam .ebtns{display:flex;flex-direction:column;gap:8px;margin-top:auto}
+.card.exam .ebtns .btn{width:100%;margin:0;min-height:46px;font-size:16px;padding:8px 14px}
+.card.exam .more{font-weight:700;color:var(--teal);text-decoration:none;font-size:15px;padding-top:4px}
+.card.exam .more:hover{text-decoration:underline}
+@media(max-width:560px){.card.exam .ebtns{flex-direction:row}.card.exam .ebtns .btn{flex:1;font-size:15px;padding:8px 10px}}
+.packgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:860px){.packgrid{grid-template-columns:1fr;gap:12px}}
+.card.packmini{text-decoration:none;color:inherit;border:2px solid var(--gold);gap:6px;transition:transform .15s,box-shadow .15s}
+.card.packmini:hover{transform:translateY(-2px);box-shadow:0 14px 30px -16px rgba(15,30,29,.35)}
+.card.packmini .tag{align-self:flex-start}
+.card.packmini b{font-family:var(--ff-h);font-size:21px;line-height:1.2}
+.card.packmini .pm{color:var(--muted);font-size:15px}
+.card.packmini .price{font-family:var(--ff-h);font-weight:800;font-size:30px;color:var(--teal);line-height:1.1;margin-top:4px}
+.card.packmini .go{font-weight:700;color:var(--teal)}
+@media(max-width:860px){.card.packmini{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:center}.card.packmini .tag,.card.packmini b,.card.packmini .pm{grid-column:1}.card.packmini .price{grid-column:2;grid-row:1/3;margin:0;font-size:26px}.card.packmini .go{grid-column:2;grid-row:3;font-size:14.5px}}
+@media(min-width:900px){.today .today-side{position:sticky;top:96px}}
+/* the hero mock-up adds a long scroll on phones before anything useful: show it from tablet width */
+@media(max-width:700px){.hero .screen{display:none}}
+/* mock-tests: pack card list folds away */
+.packmore summary{cursor:pointer;font-weight:700;color:var(--teal);padding:8px 0;min-height:44px;display:flex;align-items:center;list-style:none}
+.packmore summary::-webkit-details-marker{display:none}
+.packmore summary::after{content:"▾";margin-left:8px;transition:transform .15s}
+.packmore[open] summary::after{transform:rotate(180deg)}
+.packmore .pack-list{margin-top:6px}
+.table.compare{max-width:760px;background:#fff}
+.table.compare td.n,.table.compare th.n{text-align:center;width:1%;white-space:nowrap;padding-inline:14px}
+.table.compare tbody tr:last-child td{border-bottom:0}
+.card.packmini .tag{justify-self:start;width:max-content}
