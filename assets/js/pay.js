@@ -143,7 +143,7 @@
           '<div class="btns">' + ready.map(function (m) { return '<a class="btn teal" href="test.html?id=' + encodeURIComponent(m.id) + '">' + esc(m.title) + " →</a>"; }).join("") + "</div>";
       } else if (!open) {
         body = '<button class="btn gold" type="button" disabled>ટૂંક સમયમાં ખરીદી શરૂ થશે</button>' +
-          '<p class="muted">ત્યાં સુધી ફ્રી મોક ટેસ્ટ 1 આપો. ખરીદી શરૂ થશે ત્યારે Instagram @safalsetu પર જણાવીશું.</p>';
+          '<p class="muted">ત્યાં સુધી ફ્રી મોક ટેસ્ટ 1 આપો. ખરીદી શરૂ થશે ત્યારે Instagram @safalsetu.official પર જણાવીશું.</p>';
       } else if (!user) {
         body = '<a class="btn gold" href="account.html?next=' + encodeURIComponent(p.page || "pack.html") + '">લૉગિન કરીને ₹' + esc(p.price) + " માં ખરીદો</a>" +
           '<p class="muted">પેક તમારા એકાઉન્ટ સાથે જોડાય છે, એટલે કોઈ પણ ફોનમાં લૉગિન કરીને ટેસ્ટ આપી શકશો.</p>';
