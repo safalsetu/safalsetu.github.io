@@ -547,7 +547,9 @@
     var r = evaluate(), m = mk();
     var attempted = r.c + r.w, acc = attempted ? Math.round(r.c / attempted * 100) : 0;
     var used = Math.max(0, (state.submittedAt || Date.now()) - state.startedAt);
-    var ifSkipped = r.c * m.correct + (m.optionE ? 0 : r.s * m.blank); // wrong answers left out (as E, when E exists)
+    var bl = m.blank || 0; // negative (e.g. -0.25) or 0
+    // wrong answers left out: marked E (0) when E exists, else left blank; blanks keep their own penalty
+    var ifSkipped = r.c * m.correct + (m.optionE ? r.s * bl : (r.s + r.w) * bl);
 
     // weakest section by accuracy (among attempted sections)
     var worst = null;
