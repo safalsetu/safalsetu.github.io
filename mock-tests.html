@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GSSSB CCE Mock Test Free: CBRT પૂર્ણ મોક ટેસ્ટ | સફળ સેતુ</title>
-<meta name="description" content="GSSSB CCE, તલાટી અને LRD ના પૂર્ણ CBRT મોક ટેસ્ટ: દરેક પરીક્ષાનો મોક 1 ફ્રી, −0.25 નેગેટિવ માર્કિંગ અને દરેક પ્રશ્નની ગુજરાતી સમજૂતી.">
+<meta name="description" content="GSSSB CCE, તલાટી, LRD અને PSI ના પૂર્ણ મોક ટેસ્ટ: દરેક પરીક્ષાનો મોક 1 ફ્રી, −0.25 નેગેટિવ માર્કિંગ અને દરેક પ્રશ્નની ગુજરાતી સમજૂતી.">
 <link rel="canonical" href="https://safalsetu.co.in/mock-tests.html">
 <!-- layout:head -->
 <meta name="theme-color" content="#0E5E58">
@@ -12,7 +12,7 @@
 <meta property="og:site_name" content="સફળ સેતુ">
 <meta property="og:locale" content="gu_IN">
 <meta property="og:title" content="GSSSB CCE Mock Test Free: CBRT પૂર્ણ મોક ટેસ્ટ | સફળ સેતુ">
-<meta property="og:description" content="GSSSB CCE, તલાટી અને LRD ના પૂર્ણ CBRT મોક ટેસ્ટ: દરેક પરીક્ષાનો મોક 1 ફ્રી, −0.25 નેગેટિવ માર્કિંગ અને દરેક પ્રશ્નની ગુજરાતી સમજૂતી.">
+<meta property="og:description" content="GSSSB CCE, તલાટી, LRD અને PSI ના પૂર્ણ મોક ટેસ્ટ: દરેક પરીક્ષાનો મોક 1 ફ્રી, −0.25 નેગેટિવ માર્કિંગ અને દરેક પ્રશ્નની ગુજરાતી સમજૂતી.">
 <meta property="og:url" content="https://safalsetu.co.in/mock-tests.html">
 <meta property="og:image" content="https://safalsetu.co.in/assets/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -45,7 +45,7 @@
 <section class="phead">
   <div class="wrap">
     <div class="crumb"><a href="./">હોમ</a> › મોક ટેસ્ટ</div>
-    <h1>મોક ટેસ્ટ (CBRT): CCE, તલાટી, LRD</h1>
+    <h1>મોક ટેસ્ટ: CCE, તલાટી, LRD, PSI</h1>
     <p class="lead">સાચી પરીક્ષા જેવો પૂર્ણ ટેસ્ટ: એ જ સમય, એ જ ગુણ અને એ જ નેગેટિવ માર્કિંગ. પછી દરેક પ્રશ્નની ગુજરાતી સમજૂતી. દરેક પરીક્ષાનો મોક ટેસ્ટ 1 ફ્રી છે.</p>
   </div>
 </section>
@@ -144,8 +144,8 @@
 
   const PACKS = window.PACKS || {};
   // Exam filter: one chip per exam in the catalog, chosen with ?exam= (links from home) or a tap
-  const examOf = m => m.id.startsWith("lrd") ? "lrd" : m.id.startsWith("gpssb") ? "talati" : "cce";
-  const EXAMS = [["all", "બધી પરીક્ષા"], ["cce", "GSSSB CCE"], ["talati", "તલાટી / JC"], ["lrd", "LRD લોકરક્ષક"]]
+  const examOf = m => m.id.startsWith("lrd") ? "lrd" : m.id.startsWith("psi") ? "psi" : m.id.startsWith("gpssb") ? "talati" : "cce";
+  const EXAMS = [["all", "બધી પરીક્ષા"], ["cce", "GSSSB CCE"], ["talati", "તલાટી / JC"], ["lrd", "LRD લોકરક્ષક"], ["psi", "PSI"]]
     .filter(([k]) => k === "all" || window.CATALOG.some(m => examOf(m) === k));
   let pick = new URLSearchParams(location.search).get("exam");
   if (!EXAMS.some(([k]) => k === pick)) pick = "all";

@@ -404,8 +404,9 @@ a.chip{text-decoration:none}
 .card.exam .more{font-weight:700;color:var(--teal);text-decoration:none;font-size:15px;padding-top:4px}
 .card.exam .more:hover{text-decoration:underline}
 @media(max-width:560px){.card.exam .ebtns{flex-direction:row}.card.exam .ebtns .btn{flex:1;font-size:15px;padding:8px 10px}}
-.packgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-@media(max-width:860px){.packgrid{grid-template-columns:1fr;gap:12px}}
+.packgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:1060px){.packgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.packgrid{grid-template-columns:1fr;gap:12px}}
 .card.packmini{text-decoration:none;color:inherit;border:2px solid var(--gold);gap:6px;transition:transform .15s,box-shadow .15s}
 .card.packmini:hover{transform:translateY(-2px);box-shadow:0 14px 30px -16px rgba(15,30,29,.35)}
 .card.packmini .tag{align-self:flex-start}
