@@ -241,5 +241,5 @@
     window.addEventListener("ss-auth", function (e) { renderPurchases(e.detail); });
     if (window.SSAuth && window.SSAuth.ready && window.SSAuth.auth) renderPurchases(window.SSAuth.auth.currentUser);
   }
-  if (window.SS_FIREBASE && !$("pack-buy") && !$("purchases")) owned().catch(function () {}); // refresh the hint (mock-tests.html)
+  if (window.SS_FIREBASE && !window.SS_AUTH_OFF && !$("pack-buy") && !$("purchases")) owned().catch(function () {}); // refresh the hint (mock-tests.html)
 })();

@@ -130,6 +130,7 @@ async function start() {
 
   A.onAuthStateChanged(auth, async (user) => {
     if (link) link.textContent = user ? "મારું એકાઉન્ટ" : "લૉગિન";
+    try { localStorage.setItem("ss_login", user ? "1" : "0"); } catch (e) { /* storage blocked */ } // auth-lazy.js
     let stats = null;
     if (user) { try { stats = await sync(user); } catch (e) { console.warn("sync", e); } }
     window.SSAuth.ready = true;
