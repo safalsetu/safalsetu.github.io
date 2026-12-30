@@ -48,11 +48,12 @@ button,input,select{font:inherit}
   /* room for the fixed tab bar; painted ink so no light strip shows under the footer */
   body{padding-bottom:calc(65px + env(safe-area-inset-bottom));background:linear-gradient(var(--ink),var(--ink)) left bottom/100% calc(130px + env(safe-area-inset-bottom)) no-repeat,var(--bg)}
   html{scroll-padding-bottom:80px}
-  .tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -6px 20px -12px rgba(15,30,29,.3)}
-  .tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;color:var(--muted);text-decoration:none;font-size:13px;font-weight:600}
+  .tabbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -6px 20px -12px rgba(15,30,29,.3)}
+  .tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;color:var(--muted);text-decoration:none;font-size:13px;font-weight:600;text-align:center;line-height:1.15;padding:0 2px}
+  @media(max-width:350px){.tabbar a{font-size:12px}}
   .tabbar svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .tabbar a[aria-current=page]{color:var(--teal)}
-  .tabbar a[aria-current=page] svg{stroke:var(--teal);background:var(--teal-l);border-radius:99px;width:40px;padding:0 10px;box-sizing:content-box}
+  .tabbar a[aria-current=page] svg{stroke:var(--teal);background:var(--teal-l);border-radius:99px;width:34px;padding:0 7px;box-sizing:content-box}
 }
 
 /* ---------- buttons ---------- */
