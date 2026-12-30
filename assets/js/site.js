@@ -3,6 +3,8 @@
   "use strict";
   var LETTERS = ["A", "B", "C", "D", "E"];
 
+  // English text gets lang="en" so screen readers read it right
+  function la(s) { s = String(s || ""); return /[A-Za-z]/.test(s) && !/[\u0A80-\u0AFF]/.test(s) ? ' lang="en"' : ""; }
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -69,12 +71,12 @@
         (q.gu ? '<span style="margin-left:auto" class="langsw" role="group" aria-label="ભાષા">' +
           '<button type="button" data-lang="gu" aria-pressed="' + (lang === "gu") + '">ગુજરાતી</button>' +
           '<button type="button" data-lang="en" aria-pressed="' + (lang === "en") + '">English</button></span>' : "") + "</div>";
-      var body = '<div class="qtext">' + esc(v.t) + "</div>" + (v.i && v.i.length ? '<div class="qimgs">' + imgs(item.mock, v.i) + "</div>" : "");
+      var body = '<div class="qtext"' + la(v.t) + '>' + esc(v.t) + "</div>" + (v.i && v.i.length ? '<div class="qimgs">' + imgs(item.mock, v.i) + "</div>" : "");
       var options = '<div class="opts" role="group" aria-label="વિકલ્પો">' + v.o.map(function (o, k) {
         var cls = "";
         if (picked !== null) cls = right.indexOf(k) >= 0 ? " right" : (k === picked ? " wrong" : "");
         return '<button type="button" class="opt' + cls + '" data-k="' + k + '"' + (picked !== null ? " disabled" : "") + ">" +
-          '<span class="l">' + LETTERS[k] + '</span><span class="t">' + esc(o.t) + imgs(item.mock, o.i) + "</span></button>";
+          '<span class="l">' + LETTERS[k] + '</span><span class="t"' + la(o.t) + '>' + esc(o.t) + imgs(item.mock, o.i) + "</span></button>";
       }).join("") + "</div>";
       var fb = "";
       if (picked !== null) {

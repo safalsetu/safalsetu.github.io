@@ -5,6 +5,9 @@
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var esc = SS.esc, L = SS.LETTERS;
+  // English text inside the Gujarati page gets lang="en" (screen readers, hyphenation)
+  function la(s) { s = String(s || ""); return /[A-Za-z]/.test(s) && !/[\u0A80-\u0AFF]/.test(s) ? ' lang="en"' : ""; }
+  function txt(s) { return "<span" + la(s) + ">" + esc(s) + "</span>"; }
   var MOCK_ID = "cce-01", BANK = window.SS_BANK || [];
   var WEIGHT = { English: 1, Gujarati: 1, "General Awareness and Current Affairs": 2, "Quantitative Aptitude": 2, Reasoning: 4 }; // share of the CCE paper
   var pickSec = "all", pickTopic = "all", count = 10, mode = "bank", files = {}, busy = false;
@@ -217,9 +220,9 @@
     $("rev-h").textContent = wrong.length ? "ખોટા જવાબોની સમીક્ષા (" + wrong.length + ")" : "બધા જવાબ સાચા! 🎉";
     $("review").innerHTML = wrong.map(function (a) {
       var q = a.item.q, gu = a.lang === "gu" && q.gu, v = gu || q.en;
-      return "<details><summary>" + esc(v.t.slice(0, 110)) + (v.t.length > 110 ? "…" : "") + "</summary>" +
-        '<p class="ans">તમારો જવાબ: <b style="color:var(--red)">' + L[a.picked] + ". " + esc(v.o[a.picked].t) + "</b><br>" +
-        'સાચો જવાબ: <b style="color:var(--green)">' + SS.answerFor(q, gu ? "gu" : "en").map(function (k) { return L[k] + ". " + esc(v.o[k].t); }).join(", ") + "</b></p>" +
+      return "<details><summary" + la(v.t) + ">" + esc(v.t.slice(0, 110)) + (v.t.length > 110 ? "…" : "") + "</summary>" +
+        '<p class="ans">તમારો જવાબ: <b style="color:var(--red)">' + L[a.picked] + ". " + txt(v.o[a.picked].t) + "</b><br>" +
+        'સાચો જવાબ: <b style="color:var(--green)">' + SS.answerFor(q, gu ? "gu" : "en").map(function (k) { return L[k] + ". " + txt(v.o[k].t); }).join(", ") + "</b></p>" +
         (q.exp ? '<p class="ans"><b>સમજૂતી:</b> ' + esc(q.exp) + "</p>" : "") +
         '<p class="ans src">' + esc(a.item.sec.name) + (q.topic ? " • " + esc(q.topic) : "") + "</p></details>";
     }).join("");

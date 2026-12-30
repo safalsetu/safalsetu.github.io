@@ -1,8 +1,8 @@
 :root{
-  --teal:#0E5E58; --teal-d:#0A4642; --teal-l:#E6F1F0; --gold:#F6B33D; --gold-l:#FFF4DE;
+  --teal:#0E5E58; --teal-d:#0A4642; --teal-l:#E6F1F0; --gold:#F6B33D; --gold-l:#FFF4DE; --gold-d:#8A5A00;
   --ink:#0F1E1D; --muted:#4F5F5D; --line:#D5DEDC; --bg:#F4F7F6; --white:#fff;
   --red:#C7352A; --green:#1E7B3C; --purple:#5B3A9E; --grey:#E3E7E6;
-  --ff-h:"Baloo Bhai 2","Hind Vadodara",system-ui,sans-serif;
+  --ff-h:"Baloo Bhai 2","Baloo Bhai 2 Fallback","Baloo Bhai 2 Noto","Baloo Bhai 2 Nirmala","Hind Vadodara",system-ui,sans-serif;
   --ff:"Hind Vadodara","Noto Sans Gujarati",system-ui,-apple-system,"Segoe UI",sans-serif;
   --r:10px;
 }
@@ -38,7 +38,9 @@ h1,h2,h3{font-family:var(--ff-h);line-height:1.25;margin:0 0 .4em}
 .btn.danger{background:var(--red);color:#fff}
 .btn.purple{background:var(--purple);color:#fff}
 .btn:disabled{opacity:.5;cursor:not-allowed}
-.btn:focus-visible,input:focus-visible,select:focus-visible,.opt:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+/* focus ring: dark gold (5.9:1 on white) on light areas, bright gold on the teal bars */
+.btn:focus-visible,input:focus-visible,select:focus-visible,.opt:focus-within,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold-d);outline-offset:2px}
+.brandbar :focus-visible,.follow :focus-visible,.score-big :focus-visible,.xhead :focus-visible{outline-color:var(--gold)}
 
 /* ---------- landing ---------- */
 .hero{background:linear-gradient(160deg,var(--teal) 0%,var(--teal-d) 100%);color:#fff;padding:48px 0 56px}
@@ -140,6 +142,8 @@ body.exam{background:#fff}
 /* status chips (palette + legend) */
 .st{position:relative;width:44px;height:40px;display:grid;place-items:center;font-weight:700;font-size:14px;border:1px solid #B7C1BF;background:#fff;color:var(--ink);border-radius:6px;padding:0}
 .legend .st{width:30px;height:28px;font-size:12px;flex:none}
+.legend div{gap:10px;line-height:1.3}
+.legend .st.am::after{width:10px;height:10px;right:-5px;bottom:-5px;border-width:1.5px}
 .st.nv{background:#fff;color:var(--ink)}
 .st.na{background:var(--red);color:#fff;border-color:var(--red);border-radius:6px 6px 16px 16px}
 .st.a{background:var(--green);color:#fff;border-color:var(--green);border-radius:16px 16px 6px 6px}
@@ -245,3 +249,42 @@ table.sum tfoot td{font-weight:700;background:#FAFBFB}
 .rq button.ropt:disabled{cursor:default}
 .rq.hide .exp,.rq.hide .bonus-note{display:none}
 .report{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:var(--muted)}
+
+/* Part A / Part B minimum on the result (exam.js partsHTML) */
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-top:14px}
+.part{border:2px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;min-width:0}
+.part.ok{border-color:#9BCBA8;background:#F3FAF5}
+.part.bad{border-color:#E6A8A2;background:#FDF3F2}
+.part .ph{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.part h3{font-size:18px;margin:0}
+.part .tag{font-size:13px;padding:3px 10px}
+.part .pv{font-family:var(--ff-h);font-size:28px;font-weight:700;line-height:1.15;margin-top:4px;font-variant-numeric:tabular-nums}
+.part .pv small{font-size:15px;color:var(--muted);font-weight:600}
+.pbar{position:relative;height:10px;background:var(--grey);border-radius:99px;margin:8px 0 6px}
+.pbar i{display:block;height:100%;border-radius:99px;background:var(--green)}
+.part.bad .pbar i{background:var(--red)}
+.pbar s{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;background:var(--ink);border-radius:2px}
+.part .pk{font-size:14px}
+.part.bad .pk b:last-child{color:var(--red)}
+.part .psec{font-size:12.5px;color:var(--muted);margin-top:4px}
+.pverdict{margin:10px 0 0;padding:10px 12px;border-radius:8px;font-weight:600;font-size:15px}
+.pverdict.ok{background:#E3F2E7;color:#14532A}
+.pverdict.bad{background:#FBE6E4;color:#8E2219}
+
+/* wide tables scroll inside their box, never the page */
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.panel,.modal .box{min-width:0;max-width:100%}
+@media (max-width:520px){
+  .page{margin:16px auto;padding:0 10px}
+  .panel{padding:16px 14px}
+  .rhead h1{font-size:22px;overflow-wrap:anywhere}
+  .score-big{gap:16px;padding:14px 16px}
+  .score-big .s{font-size:36px}
+  table.sum{font-size:13px}
+  table.sum th,table.sum td{padding:6px 5px}
+  table.sum th{font-size:12px;line-height:1.3}
+  table.sum td:first-child,table.sum th:first-child{min-width:9.5em}
+  .weak td,.weak th{padding:7px 4px}
+  .rq{padding:12px}
+  .rq .ropt .mk{white-space:normal;text-align:right}
+}

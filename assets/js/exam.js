@@ -11,6 +11,9 @@
   // question/option text: escaped, but <u>/<b> kept (English papers underline or bold the asked word)
   var rich = function (s) { return esc(s).replace(/&lt;(\/?)(u|b)&gt;/g, "<$1$2>"); };
   var LETTERS = ["A", "B", "C", "D", "E"];
+  // English text inside the Gujarati page: lang="en" so screen readers and hyphenation use English
+  var isEn = function (s) { s = String(s || ""); return /[A-Za-z]/.test(s) && !/[\u0A80-\u0AFF]/.test(s); };
+  var la = function (s) { return isEn(s) ? ' lang="en"' : ""; };
   var E_IDX = 4; // option E = "not attempted" (only when MOCK.marking.optionE): 0 marks, no penalty
   function mk() { var m = MOCK.marking; return { correct: m.correct, wrong: m.wrong, blank: m.blank != null ? m.blank : (m.skip || 0), optionE: !!m.optionE }; }
   function sgn(x) { return (x > 0 ? "+" : x < 0 ? "−" : "") + fmt2(Math.abs(x)); }
@@ -66,16 +69,38 @@
   addScript("assets/js/catalog.js").catch(function () {}).then(function () {
     var entry = (window.CATALOG || []).filter(function (m) { return m.id === ID; })[0];
     ENTRY = entry || null;
+    // an id that is not in the catalog has no data file: say so without asking the server
+    if (window.CATALOG && !entry) return fail();
     if (entry && entry.pack) return loadPaid(entry);
     return addScript("data/" + ID + ".js").then(function () {
       MOCK = window.MOCKS && window.MOCKS[ID]; MOCK ? init() : fail();
     }, fail);
   });
 
+  // Same test as auth-lazy.js: was this browser ever signed in? ss_login "1" = signed in (auth.js);
+  // no ss_login but Firebase's own session database = signed in before ss_login existed.
+  function maybeSignedIn() {
+    var st = null;
+    try { st = localStorage.getItem("ss_login"); } catch (e) { /* storage blocked */ }
+    if (st === "1") return Promise.resolve(true);
+    if (st === "0" || !window.indexedDB || !indexedDB.databases) return Promise.resolve(false);
+    return indexedDB.databases().then(function (list) {
+      return list.some(function (d) { return d.name === "firebaseLocalStorageDb"; });
+    }, function () { return false; });
+  }
+
   function loadPaid(entry) {
     var nr = document.createElement("meta"); nr.name = "robots"; nr.content = "noindex";
     document.head.appendChild(nr);
     paywall(entry, "wait");
+    return maybeSignedIn().then(function (maybe) {
+      // a visitor who never signed in sees the login box at once, without the ~720 KB login code
+      if (!maybe) { paywall(entry, "login"); return; }
+      return loadPaidSignedIn(entry);
+    });
+  }
+
+  function loadPaidSignedIn(entry) {
     return addScript("assets/js/firebase-config.js").then(function () {
       if (!window.SS_FIREBASE) throw new Error("no accounts");
       return new Promise(function (resolve) {
@@ -147,6 +172,9 @@
     var m0 = mk();
     $("l-meta").textContent = Q.length + " પ્રશ્નો • " + MOCK.durationMinutes + " મિનિટ • સાચા જવાબના " + sgn(m0.correct) +
       ", ખોટા જવાબના " + sgn(m0.wrong) + " ગુણ" + (m0.blank ? ", ખાલી છોડેલા પ્રશ્નના " + sgn(m0.blank) + " ગુણ" : "");
+    var marks = document.querySelector(".qhead .marks");
+    if (marks) marks.innerHTML = '<span class="p">સાચા ' + sgn(m0.correct) + '</span><span class="m">ખોટા ' + sgn(m0.wrong) + "</span>" +
+      (m0.blank ? '<span class="m">ખાલી ' + sgn(m0.blank) + "</span>" : "");
     bindStatic();
 
     if (REVIEW !== null) return openSaved(REVIEW);
@@ -229,7 +257,9 @@
       "દરેક સાચા જવાબના <b>" + sgn(m.correct) + "</b> ગુણ, દરેક ખોટા જવાબના <b>" + sgn(m.wrong) + "</b> ગુણ (નેગેટિવ માર્કિંગ) અને ખાલી છોડેલા પ્રશ્નના <b>" + sgn(m.blank) + "</b> ગુણ.",
       m.optionE ? "દરેક પ્રશ્નમાં A થી D ચાર વિકલ્પ છે; માત્ર એક સાચો છે. પાંચમો વિકલ્પ <b>‘E’ = પ્રયાસ કરેલ નથી</b>: E પસંદ કરો તો 0 ગુણ, કોઈ ગુણ કપાતા નથી. કોઈ વિકલ્પ પસંદ કર્યા વગર પ્રશ્ન ખાલી છોડશો તો " + sgn(m.blank) + " ગુણ કપાશે, એટલે જવાબ ન આપવો હોય તો E પસંદ કરો."
         : "દરેક પ્રશ્નમાં ચાર વિકલ્પ છે; માત્ર એક સાચો છે. વિકલ્પ ‘E’ (જવાબ આપવો નથી) નથી – જવાબ ન આપવો હોય તો પ્રશ્ન છોડી દો.",
-    ].concat(MOCK.qualify ? ["પરિણામ માટે " + MOCK.qualify.map(function (p) { return "<b>" + esc(p.name) + "</b> માં ઓછામાં ઓછા " + p.min + "%"; }).join(" અને ") + " ગુણ જરૂરી છે (દરેક ભાગમાં અલગ-અલગ)."] : []).concat([
+    ].concat(qualifyRules().length ? ["પરિણામ માટે " + qualifyRules().map(function (p) {
+      return "<b>" + esc(p.name) + "</b> (" + esc(p.sections.map(function (k) { return SECS[k].name; }).join(", ")) + ") માં ઓછામાં ઓછા " + p.min + "%";
+    }).join(" અને ") + " ગુણ જરૂરી છે (દરેક ભાગમાં અલગ-અલગ)."] : []).concat([
       "જમણી બાજુનું ટાઇમર બાકી સમય બતાવે છે. સમય પૂરો થતાં ટેસ્ટ આપોઆપ સબમિટ થશે.",
       "વિકલ્પ પસંદ કર્યા પછી <b>Save &amp; Next</b> દબાવો તો જ જવાબ સેવ થાય છે. સેવ કર્યા વગર બીજા પ્રશ્ન પર જશો તો પસંદ કરેલો વિકલ્પ સેવ નહીં થાય.",
       "<b>Mark for Review &amp; Next</b>: પ્રશ્ન પછી ફરી જોવા માટે માર્ક થાય છે. જવાબ પસંદ કરીને માર્ક કર્યો હોય તો તે મૂલ્યાંકનમાં ગણાશે.",
@@ -318,12 +348,13 @@
     $("q-no").textContent = "પ્રશ્ન ક્રમાંક " + (i + 1);
     $("q-sec").textContent = SECS[item.si].name;
     $("q-text").innerHTML = rich(v.t);
+    if (isEn(v.t)) $("q-text").setAttribute("lang", "en"); else $("q-text").removeAttribute("lang");
     $("q-imgs").innerHTML = imgs(v.i);
     var olist = v.o.slice();
     if (mk().optionE) olist.push({ t: state.lang === "en" ? "Not attempted" : "પ્રયાસ કરેલ નથી", e: 1 });
     $("q-opts").innerHTML = olist.map(function (o, k) {
       return '<label class="opt' + (o.e ? " opt-e" : "") + (draft === k ? " sel" : "") + '"><input type="radio" name="opt" value="' + k + '"' +
-        (draft === k ? " checked" : "") + '><span class="lbl">(' + LETTERS[k] + ')</span><span class="ot">' + rich(o.t) +
+        (draft === k ? " checked" : "") + '><span class="lbl">(' + LETTERS[k] + ')</span><span class="ot"' + la(o.t) + ">" + rich(o.t) +
         '<span class="oimgs">' + imgs(o.i) + "</span></span></label>";
     }).join("");
     Array.prototype.forEach.call($("q-opts").querySelectorAll("input"), function (inp) {
@@ -428,7 +459,7 @@
     openModal(
       "<h2>ટેસ્ટ સબમિટ કરવો છે?</h2>" +
       '<p class="note">બાકી સમય: <b>' + hms(state.endsAt - Date.now()) + "</b>. સબમિટ કર્યા પછી જવાબ બદલી શકાશે નહીં.</p>" +
-      '<div style="overflow-x:auto"><table class="sum"><thead><tr><th>વિભાગ</th><th>પ્રશ્નો</th><th>જવાબ આપેલ</th><th>જવાબ નથી</th><th>માર્ક</th><th>જવાબ + માર્ક</th><th>જોયેલ નથી</th></tr></thead><tbody>' +
+      '<div class="tscroll"><table class="sum"><thead><tr><th>વિભાગ</th><th>પ્રશ્નો</th><th>જવાબ આપેલ</th><th>જવાબ નથી</th><th>માર્ક</th><th>જવાબ + માર્ક</th><th>જોયેલ નથી</th></tr></thead><tbody>' +
       body + "</tbody><tfoot><tr><td>કુલ</td><td>" + n + "</td><td>" + tot.a + "</td><td>" + tot.na + "</td><td>" + tot.m + "</td><td>" + tot.am + "</td><td>" + tot.nv + "</td></tr></tfoot></table></div>" +
       '<div class="btns"><button class="btn ghost" id="m-no">પાછા જાઓ</button><button class="btn danger" id="m-yes">હા, સબમિટ કરો</button></div>'
     );
@@ -459,12 +490,34 @@
     res.max = Q.length * m.correct;
     res.secs.forEach(function (x) { x.score = x.c * m.correct + x.w * m.wrong + x.s * m.blank; x.lost = lostOf(x, m); });
     // per-part minimum (e.g. LRD: 40% in Part A and in Part B, each on its own)
-    res.parts = (MOCK.qualify || []).map(function (p) {
+    res.parts = qualifyRules().map(function (p) {
       var sc = 0, mx = 0;
       p.sections.forEach(function (k) { sc += res.secs[k].score; mx += (SECS[k].end - SECS[k].start) * m.correct; });
-      return { name: p.name, score: sc, max: mx, need: mx * p.min / 100, min: p.min, ok: sc >= mx * p.min / 100 };
+      var need = Math.round(mx * p.min) / 100;
+      return { name: p.name, sections: p.sections, score: sc, max: mx, need: need, min: p.min, ok: sc >= need };
     });
     return res;
+  }
+
+  // MOCK.qualify: [{name, sections: [section index or key], min: percent}] (tools/mockbuild/build.py, from
+  // data/exam-rules). Paid copies uploaded before qualify existed get the same parts from their section keys.
+  var QUALIFY_BY_KEYS = {
+    lrd: [{ name: "Part A", sections: ["reasoning", "quant", "gujarati"], min: 40 },
+          { name: "Part B", sections: ["constitution", "ca_st_gk", "history_culture_geo"], min: 40 }],
+    psi: [{ name: "Part A", sections: ["reasoning", "quant"], min: 40 },
+          { name: "Part B", sections: ["polity", "history_geo_culture", "current_gk", "env_sci_eco"], min: 40 }]
+  };
+  var QUAL = null;
+  function qualifyRules() {
+    if (QUAL) return QUAL;
+    var keys = MOCK.sections.map(function (s) { return s.key; });
+    var list = MOCK.qualify || QUALIFY_BY_KEYS[ID.split("-")[0]] || [];
+    QUAL = list.map(function (p) {
+      var idx = p.sections.map(function (k) { return typeof k === "number" ? k : keys.indexOf(k); });
+      return idx.every(function (k) { return k >= 0 && k < SECS.length; }) ? { name: p.name, sections: idx, min: p.min } : null;
+    });
+    if (QUAL.some(function (p) { return !p; })) QUAL = []; // sections do not match: show no pass check rather than a wrong one
+    return QUAL;
   }
   // marks given up compared with full marks: wrong = correct - wrong, blank = correct - blank, E = correct
   function lostOf(x, m) { return x.w * (m.correct - m.wrong) + x.s * (m.correct - m.blank) + (x.e || 0) * m.correct;
@@ -531,7 +584,8 @@
         '<a class="btn gold" href="test.html?id=' + encodeURIComponent(nx.id) + '">' + esc(nx.title) + " શરૂ કરો →</a>" : "";
       box.classList.toggle("hidden", !nx);
     } else {
-      box.innerHTML = '<div><h2>હવે બીજા ' + mocks.length + " પેપર પર તૈયારી ચકાસો</h2><p>" + mocks.length +
+      var n = mocks.length; // the live mocks of this exam's pack in catalog.js
+      box.innerHTML = '<div><h2>હવે ' + esc(pack.title) + "ના બીજા " + n + " મોક ટેસ્ટથી તૈયારી ચકાસો</h2><p>" + n +
         (pack.pitch || " સત્તાવાર પ્રશ્નપત્ર પરથી પૂર્ણ મોક ટેસ્ટ") + ", દરેક પ્રશ્નની ગુજરાતી સમજૂતી અને આવું જ વિશ્લેષણ. એક વખતની ચુકવણી.</p>" + '</div><a class="btn gold" id="r-pack-go" href="' + esc(pack.page || "pack.html") + '">₹' + esc(pack.price) + " નું પેક જુઓ →</a>";
       $("r-pack-go").onclick = function () { if (window.ssTrack) ssTrack("click-pack-result", "પરિણામ પરથી પેક ક્લિક"); };
       box.classList.remove("hidden");
@@ -562,10 +616,6 @@
     var tips = [];
     tips.push("<p>નેગેટિવ માર્કિંગથી <b>" + fmt2(r.neg) + " ગુણ</b> કપાયા. ખોટા " + r.w + " જવાબ" + (m.optionE ? "ની જગ્યાએ E પસંદ કર્યો" : " છોડી દીધા") + " હોત તો સ્કોર <b>" + fmt2(ifSkipped) + "</b> હોત.</p>");
     if (m.blank && r.s) tips.push("<p><b>" + r.s + " પ્રશ્નો ખાલી</b> છોડ્યા, તેના " + fmt2(-r.s * m.blank) + " ગુણ કપાયા." + (m.optionE ? " ખાલી છોડવાને બદલે E (પ્રયાસ કરેલ નથી) પસંદ કર્યો હોત તો આ ગુણ ન કપાત." : "") + "</p>");
-    r.parts.forEach(function (p) {
-      tips.push("<p><b>" + esc(p.name) + "</b>: " + fmt2(p.score) + " / " + p.max + " ગુણ. જરૂરી ઓછામાં ઓછા " + fmt2(p.need) + " (" + p.min + "%): " +
-        (p.ok ? '<span class="tag ok">✓ પાસ</span>' : '<span class="tag bad">✗ ' + fmt2(p.need - p.score) + " ગુણ ઓછા</span>") + "</p>");
-    });
     if (worst && worst.lost > 0) tips.push("<p>સૌથી વધુ ગુણ <b>" + esc(SECS[worst.k].name) + "</b> વિભાગમાં ગયા (" + fmt2(worst.lost) + " ગુણ). રિવિઝન ત્યાંથી શરૂ કરો.</p>");
     if (attempted && acc < 60) tips.push("<p>ચોકસાઈ " + acc + "% છે. અંદાજે જવાબ આપતાં પહેલાં ઓછામાં ઓછા બે ખોટા વિકલ્પ દૂર કરો; 4 માંથી 2 વિકલ્પ બાકી હોય ત્યારે જ જોખમ લેવું ગણિતની રીતે ફાયદાકારક છે.</p>");
     else if (attempted && acc >= 85 && r.s > 20) tips.push("<p>ચોકસાઈ ખૂબ સારી (" + acc + "%) છે, પણ " + r.s + " પ્રશ્નો છૂટી ગયા. ઝડપ વધારવા માટે રોજ સમય બાંધીને પ્રેક્ટિસ કરો.</p>");
@@ -587,6 +637,7 @@
       '<div class="score-big"><div><div class="lbl">કુલ સ્કોર</div><div class="s">' + fmt2(r.score) + " <small>/ " + r.max + "</small></div></div>" +
       '<div><div class="lbl">ચોકસાઈ</div><div class="s" style="font-size:32px">' + acc + "%</div></div>" +
       '<div><div class="lbl">પ્રયાસ કરેલા</div><div class="s" style="font-size:32px">' + attempted + " <small>/ " + Q.length + "</small></div></div></div>" +
+      partsHTML(r.parts) +
       '<div class="tiles">' +
       '<div class="tile g"><div class="v">' + r.c + '</div><div class="k">સાચા (+' + fmt2(r.c * m.correct) + ")</div></div>" +
       '<div class="tile r"><div class="v">' + r.w + '</div><div class="k">ખોટા (−' + fmt2(r.w * Math.abs(m.wrong)) + ")</div></div>" +
@@ -616,7 +667,7 @@
       var t = r.topics[k]; t.lost = lostOf(t, m); return t;
     }).sort(function (a, b) { return b.lost - a.lost || b.w - a.w; });
     $("r-weak").innerHTML = topics.length ?
-      '<div style="overflow-x:auto"><table class="weak"><thead><tr><th>ટૉપિક</th><th>વિભાગ</th><th class="n">ખોટા</th><th class="n">છોડેલા</th><th class="n">ગુમાવેલા ગુણ*</th></tr></thead><tbody>' +
+      '<div class="tscroll"><table class="weak"><thead><tr><th>ટૉપિક</th><th>વિભાગ</th><th class="n">ખોટા</th><th class="n">છોડેલા</th><th class="n">ગુમાવેલા ગુણ*</th></tr></thead><tbody>' +
       topics.slice(0, 15).map(function (t) {
         return "<tr><td>" + esc(t.topic) + "</td><td>" + esc(SECS[t.si].name) + '</td><td class="n">' + t.w + '</td><td class="n">' + (t.s + t.e) + '</td><td class="n"><b>' + fmt2(t.lost) + "</b></td></tr>";
       }).join("") + "</tbody></table></div><p class=\"note\">* ખોટા જવાબમાં " + fmt2(m.correct) + " ગુણ ન મળ્યા + " + fmt2(-m.wrong) + " કપાયા = " + fmt2(m.correct - m.wrong) + "; " +
@@ -667,6 +718,27 @@
     $("f-wa").onclick = function () { if (window.ssTrack) ssTrack("click-whatsapp-share", "WhatsApp share ક્લિક"); };
   }
 
+  // Part A / Part B minimum (MOCK.qualify): score, need and pass or fail of each part, then one verdict
+  function partsHTML(parts) {
+    if (!parts.length) return "";
+    var allOk = parts.every(function (p) { return p.ok; });
+    var cards = parts.map(function (p) {
+      var pct = p.max ? Math.max(0, Math.min(100, p.score / p.max * 100)) : 0;
+      return '<div class="part ' + (p.ok ? "ok" : "bad") + '">' +
+        '<div class="ph"><h3>' + esc(p.name) + "</h3>" + (p.ok ? '<span class="tag ok">✓ પાસ</span>' : '<span class="tag bad">✗ નાપાસ</span>') + "</div>" +
+        '<div class="pv">' + fmt2(p.score).replace("-", "−") + " <small>/ " + p.max + " ગુણ</small></div>" +
+        '<div class="pbar" role="img" aria-label="' + esc(p.name) + ": " + fmt2(p.score) + " / " + p.max + ", જરૂરી " + fmt2(p.need) + '"><i style="width:' + pct.toFixed(1) + '%"></i><s style="left:' + p.min + '%"></s></div>' +
+        '<div class="pk">જરૂરી: ઓછામાં ઓછા <b>' + fmt2(p.need) + "</b> (" + p.min + "%)" +
+        (p.ok ? " • " + fmt2(p.score - p.need) + " ગુણ વધુ" : " • <b>" + fmt2(p.need - p.score) + " ગુણ ઓછા</b>") + "</div>" +
+        '<div class="psec">' + esc(p.sections.map(function (k) { return SECS[k].name; }).join(" • ")) + "</div></div>";
+    }).join("");
+    var names = parts.map(function (p) { return p.name; }).join(" અને ");
+    var verdict = allOk
+      ? "✓ " + esc(names) + " " + (parts.length === 2 ? "બંનેમાં" : "દરેકમાં") + " જરૂરી લઘુતમ ગુણ થયા."
+      : "✗ સાચી પરીક્ષામાં " + esc(names) + " દરેકમાં અલગ-અલગ લઘુતમ ગુણ જરૂરી છે. એક ભાગમાં પણ ઓછા ગુણ હોય તો કુલ સ્કોર ગમે તેટલો હોય, ઉમેદવાર મેરિટમાં આવતો નથી.";
+    return '<div class="parts">' + cards + '</div><p class="pverdict ' + (allOk ? "ok" : "bad") + '">' + verdict + "</p>";
+  }
+
   function renderReview(r) {
     var out = [];
     Q.forEach(function (it, i) {
@@ -679,15 +751,15 @@
         res === "e" ? '<span class="tag skip">E: પ્રયાસ નહીં 0</span>' : '<span class="tag ' + (mm.blank ? "bad" : "skip") + '">' + (mm.optionE ? "ખાલી " : "છોડેલો ") + (mm.blank ? sgn(mm.blank) : "0") + "</span>";
       var opts = v.o.map(function (o, k) {
         var isAns = ansFor(q, state.lang).indexOf(k) >= 0, mine = a === k;
-        if (hideAns) return '<button type="button" class="ropt try" data-k="' + k + '"><b>(' + LETTERS[k] + ")</b><span>" + rich(o.t) + '<span class="oimgs">' + imgs(o.i) + '</span></span><span class="mk"></span></button>';
+        if (hideAns) return '<button type="button" class="ropt try" data-k="' + k + '"><b>(' + LETTERS[k] + ")</b><span" + la(o.t) + ">" + rich(o.t) + '<span class="oimgs">' + imgs(o.i) + '</span></span><span class="mk"></span></button>';
         var cls = isAns ? " correct" : mine ? " wrong" : "";
         var mk = isAns ? (mine ? "✓ સાચો જવાબ (તમારો)" : "✓ સાચો જવાબ") : mine ? "✗ તમારો જવાબ" : "";
-        return '<div class="ropt' + cls + '"><b>(' + LETTERS[k] + ")</b><span>" + rich(o.t) + '<span class="oimgs">' + imgs(o.i) + '</span></span><span class="mk">' + mk + "</span></div>";
+        return '<div class="ropt' + cls + '"><b>(' + LETTERS[k] + ")</b><span" + la(o.t) + ">" + rich(o.t) + '<span class="oimgs">' + imgs(o.i) + '</span></span><span class="mk">' + mk + "</span></div>";
       }).join("");
       var spent = state.tq && state.tq[i] >= 500 ? '<span class="tag topic">⏱ ' + mmss(state.tq[i]) + "</span>" : "";
       out.push('<article class="rq' + (hideAns ? " hide" : "") + '" data-i="' + i + '"><div class="top"><b>પ્રશ્ન ' + (i + 1) + "</b>" + tag + spent +
         '<span class="tag topic">' + esc(SECS[it.si].name) + "</span>" + (q.topic ? '<span class="tag topic">' + esc(q.topic) + "</span>" : "") + "</div>" +
-        '<div class="qtext">' + rich(v.t) + '</div><div class="qimgs">' + imgs(v.i) + "</div>" + opts +
+        '<div class="qtext"' + la(v.t) + ">" + rich(v.t) + '</div><div class="qimgs">' + imgs(v.i) + "</div>" + opts +
         (q.bonus ? '<div class="bonus-note">નોંધ: સત્તાવાર આન્સર કી મુજબ આ પ્રશ્નમાં એક કરતાં વધુ વિકલ્પ સાચા ગણાયા છે; તેમાંથી કોઈ પણ પસંદ કરનારને પૂરા ગુણ મળે છે.</div>' : "") +
         (q.exp ? '<div class="exp"><b>સમજૂતી:</b> ' + esc(q.exp) + "</div>" : "") +
         '<a class="report no-print" href="' + esc(reportLink(q, v.t)) + '">⚑ ભૂલ જણાવો</a></article>');

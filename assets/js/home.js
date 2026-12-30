@@ -41,41 +41,53 @@
   });
 
   // ---- question of the day ----
+  // data/daily.json: ~60 short questions without figures, taken only from the free mocks (data/<exam>-01.js),
+  // so the card stays about one screen tall on a phone and the page does not load a whole 200 KB paper
   var el = document.getElementById("daily");
-  var live = (window.CATALOG || []).filter(function (m) { return m.live && !m.pack; });
-  var mockId = live.length ? live[0].id : "cce-01";
-  SS.loadMock(mockId).then(function (mock) {
-    // Home shows only short questions without figures, so the card stays about one screen tall on a phone
-    var every = SS.flatten(mock);
-    var all = every.filter(function (it) {
-      var v = it.q.gu || it.q.en, len = (v.t || "").length;
-      (v.o || []).forEach(function (o) { len += (o.t || "").length; });
-      return len <= 260 && !(v.i && v.i.length) && !(v.o || []).some(function (o) { return o.i && o.i.length; });
+  var day = Math.floor((Date.now() + 5.5 * 36e5) / 864e5); // IST calendar day
+  var key = "ss_daily_" + day;
+  // the answer of each day is kept for a week, older keys are removed
+  try {
+    for (var i = localStorage.length - 1; i >= 0; i--) {
+      var k = localStorage.key(i), m = /^ss_daily_(\d+)$/.exec(k || "");
+      if (m && +m[1] < day - 7) localStorage.removeItem(k);
+    }
+  } catch (e) { /* storage blocked */ }
+  fetch("data/daily.json").then(function (r) {
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }).then(function (data) {
+    var all = (data.items || []).map(function (x) {
+      var q = x.q;
+      // Gujarati-only papers (LRD/PSI/GPSSB): no language switch (SS.question shows it only when q.gu is set)
+      if (q.gu && !q.en) { q = JSON.parse(JSON.stringify(q)); q.en = q.gu; delete q.gu; }
+      return { id: x.id, q: q, sec: { name: x.s }, mock: x.m };
     });
-    if (all.length < 30) all = every;
     var N = all.length;
-    var now = new Date();
-    var day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
-    // Step through the paper with a stride coprime to N, so every question comes once before any repeats
+    if (!N) throw new Error("no questions");
+    // Step through the list with a stride coprime to N, so every question comes once before any repeats
     var stride = 37; while (gcd(stride, N) !== 1) stride++;
     var offset = 0;
-    var key = "ss_daily_" + day;
     function idx() { return ((day + offset) * stride) % N; }
 
     function show() {
       var item = all[idx()];
-      var lang = SS.load("ss_lang") || "gu";
+      var saved = offset ? null : SS.load(key);
+      if (saved && (saved.id !== item.id || saved.k == null)) saved = null;
+      var lang = (saved && saved.lang) || SS.load("ss_lang") || "gu";
       var wrap = document.createElement("div");
       el.innerHTML = "";
       el.appendChild(wrap);
       var foot = document.createElement("div");
       foot.className = "qfoot";
-      SS.question(wrap, {
+      var restoring = false;
+      var widget = SS.question(wrap, {
         item: item, lang: lang, label: offset ? "વધારાનો પ્રશ્ન" : "આજનો પ્રશ્ન",
-        onAnswer: function (ok) {
-          if (!offset) SS.store(key, { ok: ok });
-          if (window.ssTrack) ssTrack("daily-answer", "આજનો પ્રશ્ન: જવાબ");
+        onAnswer: function (ok, picked) {
           foot.classList.remove("hidden");
+          if (restoring) return;
+          if (!offset) SS.store(key, { ok: ok, k: picked, id: item.id, lang: SS.load("ss_lang") || lang });
+          if (window.ssTrack) ssTrack("daily-answer", "આજનો પ્રશ્ન: જવાબ");
           setTimeout(function () { foot.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 60);
         }
       });
@@ -85,6 +97,8 @@
         '<a class="btn line sm" target="_blank" rel="noopener" href="' + esc(SS.waLink(text)) + '">WhatsApp પર મોકલો</a>';
       foot.classList.add("hidden");
       el.appendChild(foot);
+      // answered earlier today (this browser): show the same answer, verdict and explanation again
+      if (saved) { restoring = true; widget.pick(saved.k); restoring = false; }
       document.getElementById("next-q").addEventListener("click", function () {
         offset++; show();
         el.scrollIntoView({ block: "start", behavior: "smooth" });

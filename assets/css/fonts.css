@@ -1,5 +1,16 @@
-/* Brand fonts, self-hosted (subset: Latin + Gujarati). Licence: assets/fonts/OFL.txt */
+/* Brand fonts, self-hosted (subset 2026-12-30: Basic Latin, Latin-1 symbols, Gujarati with all shaping features, punctuation, ₹, arrows; unhinted). Licence: assets/fonts/OFL.txt */
 @font-face{font-family:"Baloo Bhai 2";src:url(../fonts/baloo-bhai-2.woff2) format("woff2");font-weight:600 800;font-style:normal;font-display:swap}
 @font-face{font-family:"Hind Vadodara";src:url(../fonts/hind-vadodara-regular.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Hind Vadodara";src:url(../fonts/hind-vadodara-semibold.woff2) format("woff2");font-weight:600;font-style:normal;font-display:swap}
 @font-face{font-family:"Hind Vadodara";src:url(../fonts/hind-vadodara-bold.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
+/* Metric-matched stand-ins shown while the brand fonts download, so headings and text do not re-wrap (layout shift) when they swap in.
+   Sizes measured 2026-12-30 on site text: width ratio to Baloo (headings) or Hind (body); ascent/descent copied from the brand font.
+   Headings: Hind Bold (once cached), else Noto Sans Gujarati Bold (Android), else Nirmala UI Bold (Windows). Body: Nirmala UI on Windows; Android's Noto Sans Gujarati already matches Hind (99% width). */
+@font-face{font-family:"Baloo Bhai 2 Fallback";src:url(../fonts/hind-vadodara-bold.woff2) format("woff2");font-weight:600 700;font-style:normal;font-display:swap;size-adjust:96.2%;ascent-override:112.1%;descent-override:56.5%;line-gap-override:0%}
+@font-face{font-family:"Baloo Bhai 2 Fallback";src:url(../fonts/hind-vadodara-bold.woff2) format("woff2");font-weight:800;font-style:normal;font-display:swap;size-adjust:97.3%;ascent-override:110.8%;descent-override:55.9%;line-gap-override:0%}
+@font-face{font-family:"Baloo Bhai 2 Noto";src:local("Noto Sans Gujarati Bold"),local("NotoSansGujarati-Bold"),local("Noto Sans Gujarati UI Bold"),local("NotoSansGujaratiUI-Bold");font-weight:600 700;font-style:normal;font-display:swap;size-adjust:94.6%;ascent-override:114.0%;descent-override:57.5%;line-gap-override:0%}
+@font-face{font-family:"Baloo Bhai 2 Noto";src:local("Noto Sans Gujarati Bold"),local("NotoSansGujarati-Bold"),local("Noto Sans Gujarati UI Bold"),local("NotoSansGujaratiUI-Bold");font-weight:800;font-style:normal;font-display:swap;size-adjust:95.8%;ascent-override:112.5%;descent-override:56.8%;line-gap-override:0%}
+@font-face{font-family:"Baloo Bhai 2 Nirmala";src:local("Nirmala UI Bold"),local("NirmalaUI-Bold");font-weight:600 700;font-style:normal;font-display:swap;size-adjust:87.0%;ascent-override:123.9%;descent-override:62.5%;line-gap-override:0%}
+@font-face{font-family:"Baloo Bhai 2 Nirmala";src:local("Nirmala UI Bold"),local("NirmalaUI-Bold");font-weight:800;font-style:normal;font-display:swap;size-adjust:88.0%;ascent-override:122.5%;descent-override:61.8%;line-gap-override:0%}
+@font-face{font-family:"Hind Vadodara Fallback";src:local("Nirmala UI"),local("NirmalaUI");font-weight:400;font-style:normal;size-adjust:91.9%;ascent-override:122.4%;descent-override:40.6%;line-gap-override:0%}
+@font-face{font-family:"Hind Vadodara Fallback";src:local("Nirmala UI Bold"),local("NirmalaUI-Bold");font-weight:600 700;font-style:normal;size-adjust:90.4%;ascent-override:124.4%;descent-override:41.3%;line-gap-override:0%}
