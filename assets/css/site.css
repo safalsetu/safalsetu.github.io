@@ -428,3 +428,23 @@ a.chip{text-decoration:none}
 .table.compare td.n,.table.compare th.n{text-align:center;width:1%;white-space:nowrap;padding-inline:14px}
 .table.compare tbody tr:last-child td{border-bottom:0}
 .card.packmini .tag{justify-self:start;width:max-content}
+
+/* Recruitment news (tools/bharti_news.py) */
+.newslist{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:10px}
+.news{display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.news .nmeta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--muted)}
+.news time{font-weight:600;margin-right:4px}
+.news .nbody b{display:block;font-size:16.5px;line-height:1.45}
+.news .nsub{display:block;font-size:15px;color:var(--muted);margin-top:2px}
+.news .ngo .btn{white-space:nowrap}
+.tag.board{background:var(--teal-l);color:var(--teal-d)}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.card.bcard{display:grid;gap:8px;text-decoration:none;color:inherit}
+.card.bcard .nmeta{display:flex;flex-wrap:wrap;gap:6px}
+.card.bcard b{font-size:18px;line-height:1.4}
+.card.bcard .pm{font-size:15px;color:var(--muted)}
+.card.bcard .go{color:var(--teal-d);font-weight:700}
+.prose .table th{width:38%}
+@media(max-width:560px){.news{grid-template-columns:1fr}.news .ngo .btn{width:100%;justify-content:center}}
+.bfilter{margin:0 0 14px}.bfilter .chip{min-height:44px;padding:6px 14px}
+.news[hidden]{display:none}
