@@ -4,7 +4,7 @@
    consentAt / consentVersion. Rules: tools/firestore.rules. */
 const V = "13.5.1", CDN = "https://www.gstatic.com/firebasejs/" + V + "/";
 const SYNC_KEYS = ["ss_history", "ss_practice"];
-const CONSENT_VERSION = "2026-12-23";
+const CONSENT_VERSION = "2026-12-30";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -180,7 +180,7 @@ async function start() {
     root.innerHTML =
       '<div class="box acct-box"><h3>લૉગિન કરો કે નવું એકાઉન્ટ બનાવો</h3>' +
       '<p class="muted">એકાઉન્ટથી તમારો સ્કોર અને પ્રગતિ દરેક ફોનમાં સચવાય છે. ટેસ્ટ અને પ્રેક્ટિસ લૉગિન વગર પણ ચાલુ જ છે.</p>' +
-      '<label class="consent"><input type="checkbox" id="acct-ok"> <span>હું સમજું છું કે સફળ સેતુ મારું નામ, ઈમેલ અને ટેસ્ટની પ્રગતિ મારું એકાઉન્ટ ચલાવવા માટે સાચવશે (ભારતમાં, Google Firebase પર). હું ગમે ત્યારે એકાઉન્ટ ડિલીટ કરી શકું. <a href="about.html#privacy">ગોપનીયતા નીતિ</a><br><small>I agree that Safal Setu stores my name, email and test progress to run my account. I can delete it any time.</small></span></label>' +
+      '<label class="consent"><input type="checkbox" id="acct-ok"> <span>હું સમજું છું કે સફળ સેતુ મારું નામ, ઈમેલ અને ટેસ્ટની પ્રગતિ મારું એકાઉન્ટ ચલાવવા માટે સાચવશે (Google Firebase પર). હું ગમે ત્યારે એકાઉન્ટ ડિલીટ કરી શકું. 18 વર્ષથી નાનો/નાની હોઉં તો મેં માતા-પિતા કે વાલીની સંમતિ લીધી છે. <a href="about.html#privacy">ગોપનીયતા નીતિ</a><br><small>I agree that Safal Setu stores my name, email and test progress to run my account. I can delete it any time. If I am under 18, I have consent from a parent or guardian.</small></span></label>' +
       '<p class="acct-need" id="acct-need" hidden>☝️ આગળ વધવા માટે પહેલાં ઉપરનો box ટિક કરો.</p>' +
       '<button class="btn google" id="acct-google" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Google થી આગળ વધો</button>' +
       '<div class="or"><span>અથવા ઈમેલથી</span></div>' +
