@@ -12,20 +12,29 @@
     psi: { name: "PSI પેપર-1", q: 200, plus: 1, wrong: 0.25, blank: 0.25, hasE: true,
       parts: [{ name: "ભાગ A", q: 100, min: 40, range: "પ્રશ્ન 1–100" }, { name: "ભાગ B", q: 100, min: 40, range: "પ્રશ્ન 101–200" }],
       rule: "200 પ્રશ્ન, 200 ગુણ. સાચો +1, ખોટો −0.25, ખાલી −0.25, વિકલ્પ E (OMR પર) = 0. પાસ: ભાગ A 40/100 અને ભાગ B 40/100, બંને અલગ." },
-    gs: { name: "ગ્રામ સેવક (GPSSB)", q: 200, plus: 1, wrong: 0.25, blank: 0, hasE: false, passPct: 40, passLabel: "40% લઘુત્તમ ધોરણ",
-      rule: "200 ગુણ, CBRT. સાચો +1, ખોટો −0.25, ખાલી 0. વિકલ્પ E નથી. લઘુત્તમ ધોરણ બોર્ડ નક્કી કરે, પણ 40% થી ઓછું નહીં.",
+    gs: { name: "ગ્રામ સેવક (GPSSB)", q: 200, plus: 1, wrong: 0.25, blank: 0, hasE: false, passPct: 40, passLabel: "40% લઘુતમ ધોરણ",
+      rule: "200 ગુણ, CBRT. સાચો +1, ખોટો −0.25, ખાલી 0. વિકલ્પ E નથી. લઘુતમ ધોરણ બોર્ડ નક્કી કરે, પણ 40% થી ઓછું નહીં.",
       note: "પ્રશ્ન સંખ્યા 200 ધારી છે (200 ગુણ, સાચા જવાબ દીઠ 1 ગુણ). સત્તાવાર આખરી કીમાં સંખ્યા જુદી હોય તો Custom વાપરો." },
     rt: { name: "મહેસૂલ તલાટી પ્રાથમિક (GSSSB)", q: 200, plus: 1, wrong: 0.25, blank: 0.25, hasE: true, passPct: 40,
       rule: "200 પ્રશ્ન, 200 ગુણ (OMR). સાચો +1, ખોટો −0.25, ખાલી −0.25, વિકલ્પ E = 0. પાસ: કુલ 40% (80).",
       note: "આ નિયમ OMR પરીક્ષાનો છે. પરીક્ષા CBRT થાય તો વિકલ્પ E નથી અને ખાલી પ્રશ્નનો નિયમ જાહેરાતમાં સ્પષ્ટ નથી: ત્યારે Custom માં બોર્ડની સૂચના મુજબ ભરો." },
     talati: { name: "પંચાયત તલાટી / જુ.ક્લાર્ક", custom: true, preset: { pp: 40 },
-      rule: "નવી પેટર્ન: 150 ગુણ, 2 કલાક (પરીક્ષા નિયમ સુધારો 15-05-2025). લઘુત્તમ ધોરણ 40% થી ઓછું નહીં.",
+      rule: "નવી પેટર્ન: 150 ગુણ, 2 કલાક (પરીક્ષા નિયમ સુધારો 15-05-2025). લઘુતમ ધોરણ 40% થી ઓછું નહીં.",
       note: "પ્રશ્ન સંખ્યા, સાચાના ગુણ અને નેગેટિવ માર્કિંગ હજુ સત્તાવાર રીતે જાહેર થયાં નથી. અમે અંદાજ મૂકતા નથી: તમારા પ્રશ્નપત્ર કે કોલલેટરની સૂચના મુજબ નીચેના નિયમ ભરો." },
     custom: { name: "Custom", custom: true, preset: { q: 100, p: 1, nw: 0.25, nb: 0 },
       rule: "તમારી પરીક્ષાના નિયમ નીચે ભરો." }
   };
   var ORDER = ["cce", "lrd", "psi", "gs", "rt", "talati", "custom"];
   var NUM = ["c", "w", "e", "ac", "aw", "ae", "bc", "bw", "be", "q", "p", "nw", "nb", "pp"];
+  // ?exam= in shared links: other spellings people use (case-insensitive)
+  var ALIAS = { gpssb: "gs", gramsevak: "gs", "gram-sevak": "gs", gram_sevak: "gs", gramsewak: "gs", "gram-sewak": "gs",
+    "panchayat-talati": "talati", "talati-jc": "talati", talatijc: "talati", "talati-cum-mantri": "talati", jc: "talati", "junior-clerk": "talati",
+    "revenue-talati": "rt", "mahesul-talati": "rt", "revenue": "rt", gsssb: "cce", "gsssb-cce": "cce", lokrakshak: "lrd", "lrd-lokrakshak": "lrd" };
+  function examId(v) {
+    v = String(v || "").trim().toLowerCase().replace(/\s+/g, "-");
+    return EXAMS[v] ? v : ALIAS[v] || null;
+  }
+  var urlBad = [];   // fields whose value in the address was not a number: shown as an error until the user edits
 
   var $ = function (id) { return document.getElementById(id); };
   var app = $("sc-app");
@@ -117,6 +126,11 @@
   function compute(R) {
     var out = $("sc-out"), x = EXAMS[S.exam], html = "", text = "";
     R = R || rules();
+    if (urlBad.length) {
+      out.innerHTML = '<p class="warn">સંખ્યા 0 કે તેથી વધુ પૂર્ણાંક હોવી જોઈએ. આંકડા ફરી તપાસો.</p>';
+      invalid(urlBad.map(function (k) { return "sc-" + k; }).filter(function (id) { return $(id); }), true);
+      lastText = ""; return;
+    }
     if (!R.ok) {
       out.innerHTML = '<p class="warn">ગણતરી માટે ઉપર આ નિયમ ભરો: ' + esc(R.errs.join(", ")) + ".</p>";
       ["sc-b", "sc-ab", "sc-bb"].forEach(function (id) { $(id).value = ""; });
@@ -143,7 +157,7 @@
     html += '<div class="dash-tiles">' +
       tile(fmt(T.s) + " <small>/ " + fmt(T.max) + "</small>", "અંદાજિત સ્કોર") +
       tile(fmt(pct) + "%", "ટકા") +
-      tile("−" + fmt(T.lost), "નેગેટિવમાં કપાયા") +
+      tile(fmt(T.lost) === "0" ? "0" : "−" + fmt(T.lost), "નેગેટિવમાં કપાયા") +
       tile(fmt(T.c * R.plus), "નેગેટિવ વગરના ગુણ") + "</div>";
     html += '<p class="src">સાચા ' + T.c + " · ખોટા " + T.w + (R.hasE ? " · E " + T.e : "") + " · ખાલી " + T.b +
       ". ગણતરી: " + T.c + " × " + fmt(R.plus) + " − " + T.w + " × " + fmt(R.wrong) +
@@ -159,18 +173,18 @@
           '</td><td><span class="verdict ' + (ok ? "ok" : "no") + '" style="font-size:17px">' + (ok ? "40% પાર" : "નીચે, " + fmt(pt.min - P[i].s) + " ઓછા") + "</span></td></tr>";
         text += " " + pt.name + ": " + fmt(P[i].s) + "/" + fmt(P[i].max) + (ok ? " (40% પાર)" : " (40% થી નીચે)") + ".";
       });
-      html += '<div class="scroll"><table class="table"><thead><tr><th>ભાગ</th><th class="n">ગુણ</th><th class="n">લઘુત્તમ</th><th>સ્થિતિ</th></tr></thead><tbody>' + rows + "</tbody></table></div>";
-      html += '<p class="verdict ' + (allOk ? "ok" : "no") + '">' + (allOk ? "બંને ભાગમાં 40% લઘુત્તમ ધોરણ પાર." : "બંને ભાગમાં 40% જરૂરી છે: હાલ એક કે બંને ભાગ નીચે છે.") + "</p>";
+      html += '<div class="scroll"><table class="table"><thead><tr><th>ભાગ</th><th class="n">ગુણ</th><th class="n">લઘુતમ</th><th>સ્થિતિ</th></tr></thead><tbody>' + rows + "</tbody></table></div>";
+      html += '<p class="verdict ' + (allOk ? "ok" : "no") + '">' + (allOk ? "બંને ભાગમાં 40% લઘુતમ ધોરણ પાર." : "બંને ભાગમાં 40% જરૂરી છે: હાલ એક કે બંને ભાગ નીચે છે.") + "</p>";
     } else if (x.parts) {
       html += '<p class="ok-note">' + x.name + " માં ભાગ A અને ભાગ B, બંનેમાં અલગ-અલગ 40% જરૂરી છે (" + x.parts[0].min + "/" + x.parts[0].q + " અને " + x.parts[1].min + "/" + x.parts[1].q +
         "). ચકાસવા ઉપર \"ભાગ A અને ભાગ B અલગ ગણો\" પસંદ કરો.</p>";
     } else if (R.passPct != null && !isNaN(R.passPct)) {
       var need = T.max * R.passPct / 100, ok2 = T.s >= need;
-      html += '<p class="verdict ' + (ok2 ? "ok" : "no") + '">' + (ok2 ? fmt(R.passPct) + "% લઘુત્તમ ધોરણ (" + fmt(need) + ") પાર." :
-        fmt(R.passPct) + "% લઘુત્તમ ધોરણ (" + fmt(need) + ") થી " + fmt(need - T.s) + " ગુણ ઓછા.") + "</p>";
-      text += ok2 ? " " + fmt(R.passPct) + "% લઘુત્તમ ધોરણ પાર." : "";
+      html += '<p class="verdict ' + (ok2 ? "ok" : "no") + '">' + (ok2 ? fmt(R.passPct) + "% લઘુતમ ધોરણ (" + fmt(need) + ") પાર." :
+        fmt(R.passPct) + "% લઘુતમ ધોરણ (" + fmt(need) + ") થી " + fmt(need - T.s) + " ગુણ ઓછા.") + "</p>";
+      text += ok2 ? " " + fmt(R.passPct) + "% લઘુતમ ધોરણ પાર." : "";
     }
-    html += '<p class="src">લઘુત્તમ ધોરણ પાર કરવું એટલે પસંદગી નહીં; મેરિટ cut-off સામાન્ય રીતે ઘણું ઊંચું હોય છે.</p>';
+    html += '<p class="src">લઘુતમ ધોરણ પાર કરવું એટલે પસંદગી નહીં; મેરિટ cut-off સામાન્ય રીતે ઘણું ઊંચું હોય છે.</p>';
     out.innerHTML = html;
     lastText = text;
     save();
@@ -196,16 +210,27 @@
   }
   function clean(v) { v = String(v == null ? "" : v).trim(); return /^\d{1,4}(\.\d{1,3})?$/.test(v) ? v : ""; }
   function restore() {
-    var u = new URLSearchParams(location.search), src = null;
-    if (u.get("exam") && EXAMS[u.get("exam")]) {
-      src = { exam: u.get("exam"), parts: u.get("parts") === "1", he: u.get("he") === "1" };
+    var u = new URLSearchParams(location.search), src = null, fromUrl = false;
+    // a shared link (any known key in the address) wins over this browser's last inputs
+    var inUrl = u.has("exam") || NUM.some(function (k) { return u.has(URLK[k]); });
+    if (inUrl) {
+      fromUrl = true;
+      src = { exam: examId(u.get("exam")) || "lrd", parts: u.get("parts") === "1", he: u.get("he") === "1" };
       NUM.forEach(function (k) { if (u.has(URLK[k])) src[k] = u.get(URLK[k]); });
     } else {
       try { src = JSON.parse(localStorage.getItem(KEY)); } catch (e) { src = null; }
+      if (src) src.exam = examId(src.exam);
     }
     if (!src || !EXAMS[src.exam]) { setExam("lrd"); return; }
     S.exam = src.exam; S.parts = !!src.parts; S.he = !!src.he;
-    NUM.forEach(function (k) { S[k] = clean(src[k]); });
+    urlBad = [];
+    NUM.forEach(function (k) {
+      if (!fromUrl) { S[k] = clean(src[k]); return; }
+      // address values are kept as written so a wrong one (−3, 2.5, abc) gets the normal error instead of becoming 0
+      var v = src[k] == null ? "" : String(src[k]).trim().slice(0, 12);
+      if (v !== "" && !/^-?\d+(\.\d+)?$/.test(v)) { urlBad.push(k); v = ""; }
+      S[k] = v;
+    });
     var x = EXAMS[S.exam];
     if (x.custom && !["q", "p", "nw", "nb", "pp"].some(function (k) { return S[k] !== ""; }))
       ["q", "p", "nw", "nb", "pp"].forEach(function (k) { S[k] = x.preset[k] == null ? "" : String(x.preset[k]); });
@@ -258,11 +283,12 @@
 
   $("sc-exams").addEventListener("click", function (ev) {
     var b = ev.target.closest(".chip"); if (!b) return;
-    readForm(); setExam(b.getAttribute("data-exam"));
+    urlBad = []; readForm(); setExam(b.getAttribute("data-exam"));
   });
   function onEdit(ev) {
     if (ev.target.tagName === "TEXTAREA") return;
     if (ev.type === "change" && ev.target.type !== "checkbox") return;
+    urlBad = [];
     readForm(); paint();
   }
   app.addEventListener("input", onEdit);
@@ -270,6 +296,7 @@
   $("sc-key-go").addEventListener("click", function () { readForm(); runKey(); });
   $("sc-copy").addEventListener("click", copy);
   $("sc-reset").addEventListener("click", function () {
+    urlBad = [];
     ["c", "w", "e", "ac", "aw", "ae", "bc", "bw", "be"].forEach(function (k) { S[k] = ""; });
     $("sc-resp").value = ""; $("sc-ans").value = ""; $("sc-key-msg").textContent = "";
     writeForm(); paint();

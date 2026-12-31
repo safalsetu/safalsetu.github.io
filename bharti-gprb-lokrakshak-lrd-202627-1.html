@@ -48,7 +48,7 @@
   <div class="wrap">
     <div class="crumb"><a href="./">હોમ</a> › <a href="bharti-samachar.html">ભરતી સમાચાર</a> › GPRB GPRB/202627/1</div>
     <h1>GPRB લોકરક્ષક (LRD) ભરતી 2026-27: 12,752 જગ્યા</h1>
-    <p class="lead">ગુજરાત પોલીસ ભરતી બોર્ડ (GPRB) ની લોકરક્ષક કેડર જાહેરાત ક્રમાંક GPRB/202627/1 ની મુખ્ય વિગતો. ઓનલાઇન અરજીની મુદત 16/12/2026 એ પૂરી થઈ ગઈ છે. <span class="tag" data-last="2026-12-16">છેલ્લી તારીખ 16/12/2026</span></p>
+    <p class="lead">ગુજરાત પોલીસ ભરતી બોર્ડ (GPRB) ની લોકરક્ષક કેડર જાહેરાત ક્રમાંક GPRB/202627/1 ની મુખ્ય વિગતો. ઓનલાઇન અરજીની મુદત 16/12/2026 એ પૂરી થઈ ગઈ છે. <span class="tag" data-last="2026-12-16" data-last-date>ફોર્મ બંધ (છેલ્લી તારીખ 16/12/2026)</span></p>
   </div>
 </section>
 <section class="band">
@@ -128,9 +128,11 @@ if (bf) bf.addEventListener("click", function (e) {
 });
 // Form open or closed, worked out in the visitor's browser so the label never goes stale
 function bnOpen(last) { return new Date() <= new Date(last + "T23:59:59+05:30"); }
+// Tags with data-last-date keep the date: "છેલ્લી તારીખ dd/mm/yyyy" or "ફોર્મ બંધ (છેલ્લી તારીખ dd/mm/yyyy)"
 document.querySelectorAll("[data-last]").forEach(function (el) {
-  var open = bnOpen(el.dataset.last);
-  el.textContent = open ? "ફોર્મ ચાલુ" : "ફોર્મ બંધ";
+  var open = bnOpen(el.dataset.last), d = el.dataset.last.split("-").reverse().join("/");
+  if (el.hasAttribute("data-last-date")) el.textContent = open ? "છેલ્લી તારીખ " + d : "ફોર્મ બંધ (છેલ્લી તારીખ " + d + ")";
+  else el.textContent = open ? "ફોર્મ ચાલુ" : "ફોર્મ બંધ";
   el.className = "tag " + (open ? "live" : "");
 });
 // The apply button goes away after the last date

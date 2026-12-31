@@ -1,6 +1,8 @@
 /* Loads the login code (auth.js and the Firebase SDK, ~720 KB unpacked) only for people who use accounts.
-   Pages where nobody needs to log in include this file instead of auth.js; account.html, admin.html
-   and the pack pages load auth.js directly. auth.js writes ss_login: "1" signed in, "0" signed out.
+   Pages where nobody needs to log in include this file instead of auth.js; account.html and admin.html
+   load auth.js directly. The pack pages use this file too: a signed-out visitor's buy button is a link to
+   account.html?next=<pack page> (login happens there), so Firebase is only needed once ss_login is "1".
+   auth.js writes ss_login: "1" signed in, "0" signed out.
    The header "લૉગિન" link is a plain link to account.html, where auth.js always loads. */
 (function () {
   "use strict";

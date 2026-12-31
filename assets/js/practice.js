@@ -109,16 +109,27 @@
     return Promise.all(BANK.map(function (s) { return draw(s, "all", (WEIGHT[s.key] || 1) * count / 10); }))
       .then(function (lists) { return shuffle([].concat.apply([], lists)); });
   }
+  // ss_wrong rows of mock questions are {id, m: mock id, n: question number}: each row is looked up in its own
+  // mock (an LRD mistake must show the LRD question, not CCE question n). Older rows without m are CCE paper 1.
+  function mockOf(x) { return x.m || (/^(.+)-\d+$/.exec(x.id || "") || [])[1] || MOCK_ID; }
   function drawWrong() {
-    var list = shuffle(wrongList()).slice(0, count);
-    var needMock = list.some(function (x) { return x.m; });
-    return (needMock ? SS.loadMock(MOCK_ID) : Promise.resolve(null)).then(function (mock) {
-      var byN = {};
-      if (mock) SS.flatten(mock).forEach(function (it) { byN[it.q.n] = it; });
+    var list = shuffle(wrongList()).slice(0, count), ids = {};
+    list.forEach(function (x) { if (!x.q) ids[mockOf(x)] = 1; });
+    var mocks = {};
+    return Promise.all(Object.keys(ids).map(function (m) {
+      return SS.loadMock(m).then(function (mock) {
+        var byN = mocks[m] = {}, one = mock.langs && mock.langs.length === 1;
+        SS.flatten(mock).forEach(function (it) {
+          // Gujarati-only papers (LRD/PSI/GPSSB): no language switch, same as the home page
+          if (one && it.q.gu) { var q = JSON.parse(JSON.stringify(it.q)); q.en = q.gu; if (q.ag) q.a = q.ag; delete q.gu; delete q.ag; it = { q: q, si: it.si, sec: it.sec, mock: it.mock }; }
+          byN[it.q.n] = it;
+        });
+      }, function (e) { console.warn("practice: mock " + m, e); });   // a missing mock skips only its own rows
+    })).then(function () {
       return list.map(function (x) {
         if (x.q) return { id: x.id, q: x.q, sec: x.sec, mock: "bank" };
-        var it = byN[x.n];
-        return it && { id: x.id, q: it.q, sec: it.sec, mock: it.mock };
+        var m = mockOf(x), it = mocks[m] && mocks[m][x.n];
+        return it && { id: x.id, q: it.q, sec: it.sec, mock: m };
       }).filter(Boolean);
     });
   }
@@ -128,8 +139,10 @@
     var seen = (SS.load("ss_seen") || []).filter(function (x) { return x !== item.id; });
     if (item.mock === "bank") { seen.push(item.id); SS.store("ss_seen", seen.slice(-3000)); }
     var id = wrongId(item.id), list = wrongList().filter(function (x) { return x.id !== id; });
+    // a mock question keeps its own mock id (lrd-01, psi-01, gpssb-01 ...); a bank question of paper 1 is cce-01
+    var m = item.mock && item.mock !== "bank" ? item.mock : MOCK_ID;
     if (!ok) list.push(item.mock === "bank" && id === item.id ? { id: id, q: item.q, sec: { key: item.sec.key, name: item.sec.name }, t: Date.now() }
-      : { id: id, m: MOCK_ID, n: +id.split("-").pop(), t: Date.now() });
+      : { id: id, m: m, n: +id.split("-").pop(), t: Date.now() });
     SS.store("ss_wrong", list.slice(-300));
   }
 

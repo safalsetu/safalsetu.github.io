@@ -5,19 +5,27 @@
 
   // ---- progress strip (only when this browser has history) ----
   var hist = SS.load("ss_history") || {}, prac = SS.load("ss_practice") || {};
-  var tests = 0, best = null, bestMax = 0;
+  // best = highest percentage (score / max): mocks of different exams have different totals (150, 200)
+  var tests = 0, best = null, bestMax = 0, bestPct = -Infinity, bestId = "";
   Object.keys(hist).forEach(function (id) {
     (hist[id] || []).forEach(function (h) {
       tests++;
-      if (best === null || +h.score > best) { best = +h.score; bestMax = h.max; }
+      var sc = +h.score, mx = +h.max;
+      if (!isFinite(sc) || !(mx > 0)) return;
+      if (sc / mx > bestPct) { bestPct = sc / mx; best = sc; bestMax = mx; bestId = id; }
     });
   });
+  var bestName = "";
+  if (bestId) {
+    var row = (window.CATALOG || []).filter(function (m) { return m.id === bestId; })[0];
+    bestName = row ? row.title : bestId;
+  }
   var pq = 0, pc = 0;
   Object.keys(prac).forEach(function (k) { pq += prac[k].q || 0; pc += prac[k].c || 0; });
   if (tests || pq) {
     var box = document.getElementById("mine");
     box.innerHTML = "<div><span class=\"num\">" + tests + "</span><small>મોક ટેસ્ટ આપ્યા</small></div>" +
-      (best !== null ? "<div><span class=\"num\">" + esc(best) + "<span style=\"font-size:18px\">/" + esc(bestMax) + "</span></span><small>શ્રેષ્ઠ સ્કોર</small></div>" : "") +
+      (best !== null ? "<div><span class=\"num\">" + esc(Math.round(best * 100) / 100) + "<span style=\"font-size:18px\">/" + esc(bestMax) + "</span></span><small>શ્રેષ્ઠ સ્કોર (" + Math.round(bestPct * 100) + "%) • " + esc(bestName) + "</small></div>" : "") +
       (pq ? "<div><span class=\"num\">" + Math.round(pc / pq * 100) + "%</span><small>પ્રેક્ટિસમાં ચોકસાઈ (" + pq + " પ્રશ્નો)</small></div>" : "") +
       "<a class=\"btn line sm\" href=\"mock-tests.html#history\">મારી પ્રગતિ</a>";
     box.classList.remove("hidden");

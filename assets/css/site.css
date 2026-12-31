@@ -287,7 +287,7 @@ a.chip{text-decoration:none}
 .acct-stats b{font-size:22px;color:var(--teal);margin-right:4px}
 .consent{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.5;margin:14px 0;cursor:pointer}
 .consent input{width:24px;height:24px;flex:none;margin-top:2px;accent-color:var(--teal)}
-.consent small{color:var(--muted)}
+.consent small{color:var(--muted);font-size:13.5px}
 .btn.google{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);width:100%;justify-content:center;gap:10px}
 .btn.google svg{width:22px;height:22px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
@@ -411,7 +411,9 @@ a.chip{text-decoration:none}
 .promo .side .btn{width:100%;margin-top:6px}
 .promo .side .btn+.btn{margin-top:10px}
 @media(max-width:760px){.promo{grid-template-columns:1fr}}
-@media(min-width:900px){.card.packone{grid-column:span 2}}
+/* mock-tests: one free card + its pack card per row (pack card twice as wide), no stretched cards */
+@media(min-width:900px){#cards:has(.packone){grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:start}}
+#cards .card h2{font-size:20px;margin:0}
 .card.packone{border:2px solid var(--gold);background:linear-gradient(0deg,#fff,#fff)}
 .card.packone .btns .btn{margin:0}
 .shot{display:block;width:100%;max-width:420px;height:auto;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin-inline:auto}
@@ -565,9 +567,35 @@ a.chip{text-decoration:none}
 .sc-res{display:grid;gap:14px}
 .sc-res .table td,.sc-res .table th{padding:9px 10px}
 .sc-check{display:flex;gap:10px;align-items:center;font-weight:600;margin-top:12px}
-.sc-check input{width:22px;height:22px;accent-color:var(--teal)}
+.sc-check input{width:24px;height:24px;flex:none;accent-color:var(--teal)}
 details.sc-more{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
 details.sc-more summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .ca-toc>ol:has(ol){list-style:none;padding-left:0}
 .ca-toc>ol>li>b{display:block;margin-top:8px}
 .ca-sec{margin:14px 0 0;font-size:clamp(22px,3vw,28px)}
+/* ---- QA 2026-12-31: touch targets, tables at 360, equal boxes, arrows ---- */
+/* breadcrumb links: 44px+ touch area, same look (negative margin cancels the padding) */
+.crumb a{display:inline-block;padding:12px 4px;margin:-12px -4px}
+/* back link on news pages ("← બધા ભરતી સમાચાર") */
+main p>a[href="bharti-samachar.html"]:only-child{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:860px){.foot a{min-height:44px;min-width:44px}}
+/* mock landing pages: the two boxes side by side get the same height */
+.grid.two.eq{align-items:stretch}
+/* topic tables (CCE syllabus) and small number tables fit a 360px phone */
+.table td.nw{white-space:nowrap}
+@media(max-width:560px){
+  .table.topics,.table.tight{font-size:15px}
+  .table.topics th,.table.topics td,.table.tight th,.table.tight td{padding:9px 8px}
+  .table.topics th.n{white-space:normal}
+  .table.tight td:first-child{overflow-wrap:anywhere}
+  /* CCE mains papers: date drops to its own line under the subject */
+  .table.papers thead tr,.table.papers tbody tr,.table.papers tfoot tr{display:grid;grid-template-columns:46px minmax(0,1fr) 42px 62px}
+  .table.papers th,.table.papers td{padding:9px 6px;border-bottom:0}
+  .table.papers tr{border-bottom:1px solid var(--line)}
+  .table.papers th:nth-child(5){display:none}
+  .table.papers td:nth-child(5){grid-column:2/-1;padding-top:0;color:var(--muted);font-size:14.5px}
+  .table.papers td:nth-child(5):empty{display:none}
+  .table.papers tbody td:nth-child(5)::before{content:"સંભવિત તારીખ: "}
+}
+/* a trailing arrow should not wrap onto a line by itself */
+.btn,.card .src,.card.exam .more{text-wrap:pretty}

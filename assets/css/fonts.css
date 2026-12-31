@@ -1,4 +1,4 @@
-/* Brand fonts, self-hosted (subset 2026-12-30: Basic Latin, Latin-1 symbols, Gujarati with all shaping features, punctuation, ₹, arrows; unhinted). Licence: assets/fonts/OFL.txt */
+/* Brand fonts, self-hosted (subset 2026-12-30: Basic Latin, Latin-1 symbols, Gujarati with all shaping features, punctuation, ₹, arrows; unhinted). Baloo re-subset 2026-12-31: unused Latin-1/punctuation and numeric features (frac, sups, subs, ordn) dropped, Gujarati range and shaping features kept, wght axis 600-800 kept (narrowing it changed outlines). Licence: assets/fonts/OFL.txt */
 @font-face{font-family:"Baloo Bhai 2";src:url(../fonts/baloo-bhai-2.woff2) format("woff2");font-weight:600 800;font-style:normal;font-display:swap}
 @font-face{font-family:"Hind Vadodara";src:url(../fonts/hind-vadodara-regular.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Hind Vadodara";src:url(../fonts/hind-vadodara-semibold.woff2) format("woff2");font-weight:600;font-style:normal;font-display:swap}

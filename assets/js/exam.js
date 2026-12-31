@@ -32,10 +32,20 @@
     var t = $("toast"); t.textContent = msg; t.classList.remove("hidden");
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.add("hidden"); }, ms || 3000);
   }
+  var shownOnce = false;
   function show(id) {
     ["scr-login", "scr-instr", "scr-exam", "scr-result"].forEach(function (s) { $(s).classList.toggle("hidden", s !== id); });
     document.body.classList.toggle("exam", id === "scr-exam");
     window.scrollTo(0, 0);
+    // screen change (login → instructions → exam → result): keyboard and screen-reader users start at the new heading
+    var first = !shownOnce; shownOnce = true;
+    if (first) return;
+    setTimeout(function () {
+      var h = $(id).querySelector(id === "scr-exam" ? "#q-no" : "h1, h2");
+      if (!h || $(id).classList.contains("hidden")) return;
+      h.setAttribute("tabindex", "-1");
+      h.focus({ preventScroll: true });
+    }, 0);
   }
   function store(key, val) {
     if (REVIEW !== null && key === KEY) return;
@@ -50,8 +60,10 @@
   var KEY = "ss_attempt_" + ID;
   // ?attempt=<n>: read-only analysis of a saved attempt (from ss_history, also synced to the account)
   var REVIEW = params.has("attempt") ? parseInt(params.get("attempt"), 10) : null;
+  // test.html is noindex; its canonical points to the free mock's landing page (or mock-tests.html)
+  var LANDING = { "cce-01": "gsssb-cce-mock-test.html", "gpssb-01": "talati-mock-test.html", "lrd-01": "lrd-mock-test.html", "psi-01": "psi-mock-test.html" };
   var canon = document.querySelector('link[rel="canonical"]'); // ss-canon
-  if (canon) canon.href = "https://safalsetu.co.in/test.html?id=" + ID;
+  if (canon && LANDING[ID]) canon.href = "https://safalsetu.co.in/" + LANDING[ID];
   var MOCK, Q = [], SECS = [], state = null, draft = null, tick = null;
   var ENTRY = null;      // this mock's catalog row (pack: paid mock)
   var lapAt = null;      // when the open question came on screen; null while it is not visible
@@ -66,16 +78,24 @@
   }
   // Free mocks come from data/<id>.js. A mock with a pack (catalog.js) lives in Firestore
   // paid/<pack>/mocks/<id>, which only accounts that bought the pack can read (tools/firestore.rules).
-  addScript("assets/js/catalog.js").catch(function () {}).then(function () {
-    var entry = (window.CATALOG || []).filter(function (m) { return m.id === ID; })[0];
-    ENTRY = entry || null;
-    // an id that is not in the catalog has no data file: say so without asking the server
-    if (window.CATALOG && !entry) return fail();
-    if (entry && entry.pack) return loadPaid(entry);
-    return addScript("data/" + ID + ".js").then(function () {
-      MOCK = window.MOCKS && window.MOCKS[ID]; MOCK ? init() : fail();
-    }, fail);
-  });
+  // free mocks that exist without catalog.js (so a failed catalog load does not hide them)
+  var FREE = { "cce-01": 1, "gpssb-01": 1, "lrd-01": 1, "psi-01": 1 };
+  function boot() {
+    var catLoad = window.CATALOG ? Promise.resolve(true) : addScript("assets/js/catalog.js").then(function () { return true; }, function () { return false; });
+    return catLoad.then(function (catOk) {
+      var entry = (window.CATALOG || []).filter(function (m) { return m.id === ID; })[0];
+      ENTRY = entry || null;
+      // an id that is not in the catalog has no data file: say so without asking the server
+      if (window.CATALOG && !entry) return fail();
+      if (entry && entry.pack) return loadPaid(entry);
+      // catalog.js did not load: a paid id must not be fetched as data/<id>.js; only known free mocks are tried
+      if (!catOk && !FREE[ID]) return netFail();
+      return addScript("data/" + ID + ".js").then(function () {
+        MOCK = window.MOCKS && window.MOCKS[ID]; MOCK ? init() : fail();
+      }, function () { netFail(); });
+    });
+  }
+  boot();
 
   // Same test as auth-lazy.js: was this browser ever signed in? ss_login "1" = signed in (auth.js);
   // no ss_login but Firebase's own session database = signed in before ss_login existed.
@@ -90,8 +110,6 @@
   }
 
   function loadPaid(entry) {
-    var nr = document.createElement("meta"); nr.name = "robots"; nr.content = "noindex";
-    document.head.appendChild(nr);
     paywall(entry, "wait");
     return maybeSignedIn().then(function (maybe) {
       // a visitor who never signed in sees the login box at once, without the ~720 KB login code
@@ -146,9 +164,24 @@
     box.innerHTML = '<div class="panel"><span class="pill soft">' + esc(pack.title) + '</span><h2 style="margin-top:10px">' + esc(entry.title) + "</h2>" + body + "</div>";
   }
 
+  // the network failed (not an unknown test): offer a retry instead of "not found"
+  function netFail() {
+    var box = $("load-err");
+    if (!box) {
+      box = document.createElement("div"); box.id = "load-err"; box.className = "page";
+      document.body.insertBefore(box, document.body.firstChild);
+    }
+    box.innerHTML = '<div class="panel" role="alert"><h2 tabindex="-1">ટેસ્ટ લોડ ન થયો</h2><p>ઇન્ટરનેટ કનેક્શન તપાસો અને ફરી પ્રયત્ન કરો.</p>' +
+      '<div class="btns"><button class="btn primary" type="button" id="btn-retry">ફરી પ્રયત્ન કરો</button><a class="btn ghost" href="mock-tests.html">બધા મોક ટેસ્ટ જુઓ</a></div></div>';
+    $("btn-retry").onclick = function () {
+      this.disabled = true; this.textContent = "લોડ થઈ રહ્યું છે…";
+      // drop the failed script tags so the retry asks the server again
+      Array.prototype.forEach.call(document.querySelectorAll('script[src^="data/"], script[src$="catalog.js"]'), function (x) { if (!window.CATALOG || !/catalog/.test(x.src)) x.remove(); });
+      box.remove(); boot();
+    };
+  }
+
   function fail() {
-    var nr = document.createElement("meta"); nr.name = "robots"; nr.content = "noindex";
-    document.head.appendChild(nr);
     document.body.innerHTML = '<div class="page"><div class="panel"><h2>ટેસ્ટ મળ્યો નથી</h2><p>આ લિંક પરનો મોક ટેસ્ટ ઉપલબ્ધ નથી.</p><a class="btn primary" href="./">બધા મોક ટેસ્ટ જુઓ</a></div></div>';
   }
 
@@ -222,7 +255,7 @@
     });
     $("btn-resume").onclick = function () { startExam(); };
     $("btn-discard").onclick = function () {
-      localStorage.removeItem(KEY); state = null;
+      localStorage.removeItem(KEY); state = null; warned10 = warned5 = false;
       $("resume-box").classList.add("hidden"); $("login-form").classList.remove("hidden");
     };
     $("agree").onchange = function () { $("btn-start").disabled = !this.checked; };
@@ -257,9 +290,11 @@
       "દરેક સાચા જવાબના <b>" + sgn(m.correct) + "</b> ગુણ, દરેક ખોટા જવાબના <b>" + sgn(m.wrong) + "</b> ગુણ (નેગેટિવ માર્કિંગ) અને ખાલી છોડેલા પ્રશ્નના <b>" + sgn(m.blank) + "</b> ગુણ.",
       m.optionE ? "દરેક પ્રશ્નમાં A થી D ચાર વિકલ્પ છે; માત્ર એક સાચો છે. પાંચમો વિકલ્પ <b>‘E’ = પ્રયાસ કરેલ નથી</b>: E પસંદ કરો તો 0 ગુણ, કોઈ ગુણ કપાતા નથી. કોઈ વિકલ્પ પસંદ કર્યા વગર પ્રશ્ન ખાલી છોડશો તો " + sgn(m.blank) + " ગુણ કપાશે, એટલે જવાબ ન આપવો હોય તો E પસંદ કરો."
         : "દરેક પ્રશ્નમાં ચાર વિકલ્પ છે; માત્ર એક સાચો છે. વિકલ્પ ‘E’ (જવાબ આપવો નથી) નથી – જવાબ ન આપવો હોય તો પ્રશ્ન છોડી દો.",
-    ].concat(qualifyRules().length ? ["પરિણામ માટે " + qualifyRules().map(function (p) {
+    ].concat(qualifyRules().length ? [qualifyRules().length === 1 && qualifyRules()[0].total
+      ? "આગળના તબક્કા માટે <b>કુલ ગુણના ઓછામાં ઓછા " + qualifyRules()[0].min + "%</b> જરૂરી છે (બધા વિભાગના ગુણ સાથે ગણાય છે, સ્ક્રીનિંગ)."
+      : "પરિણામ માટે " + qualifyRules().map(function (p) {
       return "<b>" + esc(p.name) + "</b> (" + esc(p.sections.map(function (k) { return SECS[k].name; }).join(", ")) + ") માં ઓછામાં ઓછા " + p.min + "%";
-    }).join(" અને ") + " ગુણ જરૂરી છે (દરેક ભાગમાં અલગ-અલગ)."] : []).concat([
+    }).join(" અને ") + " ગુણ જરૂરી છે" + (qualifyRules().length > 1 ? " (દરેક ભાગમાં અલગ-અલગ)." : ".")] : []).concat([
       "જમણી બાજુનું ટાઇમર બાકી સમય બતાવે છે. સમય પૂરો થતાં ટેસ્ટ આપોઆપ સબમિટ થશે.",
       "વિકલ્પ પસંદ કર્યા પછી <b>Save &amp; Next</b> દબાવો તો જ જવાબ સેવ થાય છે. સેવ કર્યા વગર બીજા પ્રશ્ન પર જશો તો પસંદ કરેલો વિકલ્પ સેવ નહીં થાય.",
       "<b>Mark for Review &amp; Next</b>: પ્રશ્ન પછી ફરી જોવા માટે માર્ક થાય છે. જવાબ પસંદ કરીને માર્ક કર્યો હોય તો તે મૂલ્યાંકનમાં ગણાશે.",
@@ -467,8 +502,38 @@
     $("m-yes").onclick = function () { closeModal(); finalize(false); };
   }
 
-  function openModal(html) { $("modal-box").innerHTML = html; $("modal").classList.remove("hidden"); }
-  function closeModal() { $("modal").classList.add("hidden"); }
+  // dialog: focus moves in (first button), Tab stays inside, Esc = the cancel button (#m-no) when there is one
+  var modalBack = null;
+  function openModal(html) {
+    var box = $("modal-box"), dlg = $("modal");
+    modalBack = document.activeElement;
+    box.innerHTML = html;
+    var h = box.querySelector("h1, h2, h3");
+    if (h) { h.id = h.id || "modal-title"; dlg.setAttribute("aria-labelledby", h.id); } else dlg.removeAttribute("aria-labelledby");
+    dlg.classList.remove("hidden");
+    var f = box.querySelector("button, [href], input, select");
+    if (f) f.focus();
+  }
+  function closeModal() {
+    $("modal").classList.add("hidden");
+    if (modalBack && modalBack.focus && document.contains(modalBack) && modalBack.offsetParent !== null) modalBack.focus();
+    modalBack = null;
+  }
+  document.addEventListener("keydown", function (e) {
+    var dlg = $("modal");
+    if (dlg.classList.contains("hidden")) return;
+    if (e.key === "Escape" || e.key === "Esc") {
+      var no = $("m-no");
+      if (no) { e.preventDefault(); no.click(); }
+      return;
+    }
+    if (e.key !== "Tab") return;
+    var f = Array.prototype.filter.call(dlg.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'), function (x) { return !x.disabled && x.offsetParent !== null; });
+    if (!f.length) { e.preventDefault(); return; }
+    var a = f[0], z = f[f.length - 1];
+    if (e.shiftKey && (document.activeElement === a || !dlg.contains(document.activeElement))) { e.preventDefault(); z.focus(); }
+    else if (!e.shiftKey && (document.activeElement === z || !dlg.contains(document.activeElement))) { e.preventDefault(); a.focus(); }
+  });
 
   // ---------- evaluation ----------
   function evaluate() {
@@ -494,7 +559,7 @@
       var sc = 0, mx = 0;
       p.sections.forEach(function (k) { sc += res.secs[k].score; mx += (SECS[k].end - SECS[k].start) * m.correct; });
       var need = Math.round(mx * p.min) / 100;
-      return { name: p.name, sections: p.sections, score: sc, max: mx, need: need, min: p.min, ok: sc >= need };
+      return { name: p.name, sections: p.sections, score: sc, max: mx, need: need, min: p.min, total: p.total, ok: sc >= need };
     });
     return res;
   }
@@ -505,7 +570,9 @@
     lrd: [{ name: "Part A", sections: ["reasoning", "quant", "gujarati"], min: 40 },
           { name: "Part B", sections: ["constitution", "ca_st_gk", "history_culture_geo"], min: 40 }],
     psi: [{ name: "Part A", sections: ["reasoning", "quant"], min: 40 },
-          { name: "Part B", sections: ["polity", "history_geo_culture", "current_gk", "env_sci_eco"], min: 40 }]
+          { name: "Part B", sections: ["polity", "history_geo_culture", "current_gk", "env_sci_eco"], min: 40 }],
+    // GSSSB CCE prelim (screening): one minimum, 40% of the total marks of all sections together
+    cce: [{ name: "કુલ", sections: "all", min: 40, total: true }]
   };
   var QUAL = null;
   function qualifyRules() {
@@ -513,8 +580,9 @@
     var keys = MOCK.sections.map(function (s) { return s.key; });
     var list = MOCK.qualify || QUALIFY_BY_KEYS[ID.split("-")[0]] || [];
     QUAL = list.map(function (p) {
-      var idx = p.sections.map(function (k) { return typeof k === "number" ? k : keys.indexOf(k); });
-      return idx.every(function (k) { return k >= 0 && k < SECS.length; }) ? { name: p.name, sections: idx, min: p.min } : null;
+      var idx = p.sections === "all" ? SECS.map(function (x, k) { return k; }) : p.sections.map(function (k) { return typeof k === "number" ? k : keys.indexOf(k); });
+      var total = !!p.total || (list.length === 1 && idx.length === SECS.length);
+      return idx.every(function (k) { return k >= 0 && k < SECS.length; }) ? { name: p.name, sections: idx, min: p.min, total: total } : null;
     });
     if (QUAL.some(function (p) { return !p; })) QUAL = []; // sections do not match: show no pass check rather than a wrong one
     return QUAL;
@@ -700,7 +768,7 @@
     if (REVIEW !== null) $("btn-retake").textContent = "આ ટેસ્ટ ફરી આપો";
     $("btn-retake").onclick = function () {
       if (REVIEW !== null) { location.href = "test.html?id=" + ID; return; }
-      hideAns = false;
+      hideAns = false; warned10 = warned5 = false;
       localStorage.removeItem(KEY); state = null; rFilter = null; rSec = -1;
       $("resume-box").classList.add("hidden"); $("login-form").classList.remove("hidden");
       $("agree").checked = false; $("btn-start").disabled = true;
@@ -716,6 +784,10 @@
     $("f-wa").href = "https://wa.me/?text=" + encodeURIComponent(shareMsg);
     $("f-ig").onclick = function () { if (window.ssTrack) ssTrack("click-instagram-follow", "Instagram follow ક્લિક"); };
     $("f-wa").onclick = function () { if (window.ssTrack) ssTrack("click-whatsapp-share", "WhatsApp share ક્લિક"); };
+
+    // after-mock feedback box (assets/js/feedback.js; loads deferred, so wait for it once)
+    var fb = function () { if (window.ssFeedback) ssFeedback({ mock: ID, score: r.score, total: r.max }); };
+    if (window.ssFeedback) fb(); else window.addEventListener("load", fb, { once: true });
   }
 
   // Part A / Part B minimum (MOCK.qualify): score, need and pass or fail of each part, then one verdict
@@ -725,15 +797,19 @@
     var cards = parts.map(function (p) {
       var pct = p.max ? Math.max(0, Math.min(100, p.score / p.max * 100)) : 0;
       return '<div class="part ' + (p.ok ? "ok" : "bad") + '">' +
-        '<div class="ph"><h3>' + esc(p.name) + "</h3>" + (p.ok ? '<span class="tag ok">✓ પાસ</span>' : '<span class="tag bad">✗ નાપાસ</span>') + "</div>" +
+        '<div class="ph"><h3>' + esc(p.total ? "કુલ ગુણ (લઘુતમ " + p.min + "%)" : p.name) + "</h3>" + (p.ok ? '<span class="tag ok">✓ પાસ</span>' : '<span class="tag bad">✗ નાપાસ</span>') + "</div>" +
         '<div class="pv">' + fmt2(p.score).replace("-", "−") + " <small>/ " + p.max + " ગુણ</small></div>" +
         '<div class="pbar" role="img" aria-label="' + esc(p.name) + ": " + fmt2(p.score) + " / " + p.max + ", જરૂરી " + fmt2(p.need) + '"><i style="width:' + pct.toFixed(1) + '%"></i><s style="left:' + p.min + '%"></s></div>' +
         '<div class="pk">જરૂરી: ઓછામાં ઓછા <b>' + fmt2(p.need) + "</b> (" + p.min + "%)" +
         (p.ok ? " • " + fmt2(p.score - p.need) + " ગુણ વધુ" : " • <b>" + fmt2(p.need - p.score) + " ગુણ ઓછા</b>") + "</div>" +
-        '<div class="psec">' + esc(p.sections.map(function (k) { return SECS[k].name; }).join(" • ")) + "</div></div>";
+        '<div class="psec">' + (p.total ? "બધા વિભાગ સાથે (" + SECS.length + " વિભાગ)" : esc(p.sections.map(function (k) { return SECS[k].name; }).join(" • "))) + "</div></div>";
     }).join("");
     var names = parts.map(function (p) { return p.name; }).join(" અને ");
-    var verdict = allOk
+    var one = parts.length === 1 && parts[0].total;
+    var verdict = one ? (allOk
+      ? "✓ કુલ ગુણમાં જરૂરી લઘુતમ " + parts[0].min + "% થયા (સ્ક્રીનિંગ પાસ)."
+      : "✗ સાચી પરીક્ષામાં કુલ ગુણના ઓછામાં ઓછા " + parts[0].min + "% જરૂરી છે (સ્ક્રીનિંગ). તેનાથી ઓછા ગુણ હોય તો ઉમેદવાર આગળના તબક્કામાં જતો નથી.")
+      : allOk
       ? "✓ " + esc(names) + " " + (parts.length === 2 ? "બંનેમાં" : "દરેકમાં") + " જરૂરી લઘુતમ ગુણ થયા."
       : "✗ સાચી પરીક્ષામાં " + esc(names) + " દરેકમાં અલગ-અલગ લઘુતમ ગુણ જરૂરી છે. એક ભાગમાં પણ ઓછા ગુણ હોય તો કુલ સ્કોર ગમે તેટલો હોય, ઉમેદવાર મેરિટમાં આવતો નથી.";
     return '<div class="parts">' + cards + '</div><p class="pverdict ' + (allOk ? "ok" : "bad") + '">' + verdict + "</p>";
@@ -750,7 +826,7 @@
       var tag = res === "c" ? '<span class="tag ok">સાચો ' + sgn(mm.correct) + "</span>" : res === "w" ? '<span class="tag bad">ખોટો ' + sgn(mm.wrong) + "</span>" :
         res === "e" ? '<span class="tag skip">E: પ્રયાસ નહીં 0</span>' : '<span class="tag ' + (mm.blank ? "bad" : "skip") + '">' + (mm.optionE ? "ખાલી " : "છોડેલો ") + (mm.blank ? sgn(mm.blank) : "0") + "</span>";
       var opts = v.o.map(function (o, k) {
-        var isAns = ansFor(q, state.lang).indexOf(k) >= 0, mine = a === k;
+        var isAns = ansFor(q, langOf(i)).indexOf(k) >= 0, mine = a === k;
         if (hideAns) return '<button type="button" class="ropt try" data-k="' + k + '"><b>(' + LETTERS[k] + ")</b><span" + la(o.t) + ">" + rich(o.t) + '<span class="oimgs">' + imgs(o.i) + '</span></span><span class="mk"></span></button>';
         var cls = isAns ? " correct" : mine ? " wrong" : "";
         var mk = isAns ? (mine ? "✓ સાચો જવાબ (તમારો)" : "✓ સાચો જવાબ") : mine ? "✗ તમારો જવાબ" : "";
@@ -767,7 +843,7 @@
     $("r-list").innerHTML = out.length ? out.join("") : '<p class="note">આ ફિલ્ટરમાં કોઈ પ્રશ્ન નથી.</p>';
     if (hideAns) Array.prototype.forEach.call($("r-list").querySelectorAll("button.try"), function (b) {
       b.onclick = function () {
-        var art = b.closest(".rq"), right = ansFor(Q[+art.dataset.i].q, state.lang), k = +b.dataset.k;
+        var art = b.closest(".rq"), right = ansFor(Q[+art.dataset.i].q, langOf(+art.dataset.i)), k = +b.dataset.k;
         Array.prototype.forEach.call(art.querySelectorAll("button.try"), function (x) {
           var xk = +x.dataset.k, ok = right.indexOf(xk) >= 0;
           x.disabled = true;
