@@ -783,6 +783,7 @@
       ". સાચી CBRT જેવી સ્ક્રીન, નેગેટિવ માર્કિંગ અને ગુજરાતી સમજૂતી. તમે પણ મફત આપો: " + location.origin + "/?ref=wa";
     $("f-wa").href = "https://wa.me/?text=" + encodeURIComponent(shareMsg);
     $("f-ig").onclick = function () { if (window.ssTrack) ssTrack("click-instagram-follow", "Instagram follow ક્લિક"); };
+    $("f-tg").onclick = function () { if (window.ssTrack) ssTrack("click-telegram-join", "Telegram join ક્લિક (result)"); };
     $("f-wa").onclick = function () { if (window.ssTrack) ssTrack("click-whatsapp-share", "WhatsApp share ક્લિક"); };
 
     // after-mock feedback box (assets/js/feedback.js; loads deferred, so wait for it once)
